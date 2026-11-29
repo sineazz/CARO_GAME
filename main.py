@@ -1,4 +1,5 @@
 import pygame
+from ai import GomokuAI
 import sys
 
 # Màu
@@ -13,6 +14,8 @@ NUM_ROW = 20 # số lượng hàng trong bảng
 NUM_COL = 20 # số lượng cột trong bảng
 NUM_ROW_CELL = 30 # số lượng hàng mỗi ô (pixel)
 NUM_COL_CELL = 30 # số lượng cột mỗi ô (pixel)
+AI = False
+ai = GomokuAI(NUM_ROW, NUM_COL)
 
 def Inside(x , y):
     return x >= 0 and x < NUM_COL and y >= 0 and y < NUM_ROW
@@ -36,21 +39,36 @@ class PlayScreen:
         if event.type == pygame.QUIT:
             return "QUIT"
        
-        if event.type == pygame.MOUSEBUTTONDOWN:
-            if event.button == pygame.BUTTON_LEFT: # click chuột trái để chọn tọa độ nước đi tiếp theo
-                [x , y] = event.pos
-                pos[0] = x // NUM_COL_CELL
-                pos[1] = y // NUM_ROW_CELL
-            elif event.button == pygame.BUTTON_RIGHT: # click chuột phải để hủy chọn tọa độ nước đi tiếp theo
-                pos[0] = -1
-                pos[1] = -1
+        if AI == False or player == 0:
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == pygame.BUTTON_LEFT: # click chuột trái để chọn tọa độ nước đi tiếp theo
+                    [x , y] = event.pos
+                    pos[0] = x // NUM_COL_CELL
+                    pos[1] = y // NUM_ROW_CELL
+                elif event.button == pygame.BUTTON_RIGHT: # click chuột phải để hủy chọn tọa độ nước đi tiếp theo
+                    pos[0] = -1
+                    pos[1] = -1
         
-        if pausing == False and event.type == pygame.KEYDOWN:
-            if (event.key == pygame.K_x and player == 0) or (event.key == pygame.K_o and player == 1): # người chơi 0 là X , người chơi 1 là O
-                [x , y] = pos
+        if AI == False or player == 0:
+            if pausing == False and event.type == pygame.KEYDOWN:
+                if (event.key == pygame.K_x and player == 0) or (event.key == pygame.K_o and player == 1): # người chơi 0 là X , người chơi 1 là O
+                    [x , y] = pos
+                    if Valid(x , y , mark):
+                        mark[player][x][y] = True
+                        history[player].append([x , y])
+                        if AI == True:
+                            ai.apply_Human_move(x, y) 
+                        # sau khi đi nước tọa độ điểm đi nước tiếp theo sẽ được hủy
+                        pos[0] = -1
+                        pos[1] = -1
+                        return "XO"
+        elif AI == True and player == 1:
+            if pausing == False:
+                [x , y] = ai.best_move()
                 if Valid(x , y , mark):
                     mark[player][x][y] = True
                     history[player].append([x , y])
+                    ai.apply_AI_move(x, y)
                     # sau khi đi nước tọa độ điểm đi nước tiếp theo sẽ được hủy
                     pos[0] = -1
                     pos[1] = -1
@@ -66,6 +84,8 @@ class PlayScreen:
                         for i in range(NUM_ROW):
                             for j in range(NUM_COL):
                                 mark[p][i][j] = False
+                                
+                    ai.reset()
                     return "Space"
                             
         
