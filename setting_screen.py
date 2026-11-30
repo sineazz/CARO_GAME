@@ -242,8 +242,8 @@ class SettingsScreen:
                     "volume": self.volume_slider.value
                 }
             elif self.rect_back.collidepoint(event.pos):
-                return "BACK"
-        return None
+                return "START",None
+        return None, None
 
     def get_config(self):
         return {
@@ -321,7 +321,7 @@ if __name__ == "__main__":
 
                 #chưa có pygame.mixer nên ko chỉnh âm thanh được
                 print("--> Bấm Start! Cấu hình:", setting_page.last_config)
-            elif action == "BACK":
+            elif action == "START":
                 print("--> Bấm Back!")
 
         setting_page.update()
