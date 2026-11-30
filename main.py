@@ -195,7 +195,7 @@ if __name__ == "__main__":
     pausing = False
     running = True
     
-    playscreen = PlayScreen();
+    playscreen = PlayScreen()
     
     player = 0
     history = [[] , []]
