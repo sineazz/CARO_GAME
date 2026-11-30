@@ -23,18 +23,18 @@ class StartScreen:
 
     # Vẽ ra màn hình 2 nút bấm
     def draw(self, surface):
-        surface.fill((240, 240, 240))
+        surface.fill((255, 194, 203))
         play_color =  (38, 166, 91) if self.play_rect.collidepoint(pygame.mouse.get_pos()) else (46, 204, 113) # Màu xanh lá
         pygame.draw.rect(surface, play_color, self.play_rect, border_radius=8)
         
-        play_text = self.font.render("CHƠI", True, (255, 255, 255))
+        play_text = self.font.render("START", True, (255, 255, 255))
         play_text_rect = play_text.get_rect(center=self.play_rect.center)
         surface.blit(play_text, play_text_rect)
 
         quit_color =  (204, 43, 25) if self.quit_rect.collidepoint(pygame.mouse.get_pos()) else (231, 76, 60) # Màu đỏ
         pygame.draw.rect(surface, quit_color, self.quit_rect, border_radius=8)
 
-        quit_text = self.font.render("THOÁT", True, (255, 255, 255))
+        quit_text = self.font.render("QUIT", True, (255, 255, 255))
         quit_text_rect = quit_text.get_rect(center=self.quit_rect.center)
         surface.blit(quit_text, quit_text_rect)
 

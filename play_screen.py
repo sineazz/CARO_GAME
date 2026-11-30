@@ -14,8 +14,6 @@ NUM_ROW = 20 # số lượng hàng trong bảng
 NUM_COL = 20 # số lượng cột trong bảng
 NUM_ROW_CELL = 30 # số lượng hàng mỗi ô (pixel)
 NUM_COL_CELL = 30 # số lượng cột mỗi ô (pixel)
-AI = True
-ai = GomokuAI(NUM_ROW, NUM_COL)
 
 def Inside(x , y):
     return x >= 0 and x < NUM_COL and y >= 0 and y < NUM_ROW
@@ -31,75 +29,98 @@ class PlayScreen:
         self.fontPressSpace = pygame.font.SysFont(VIETNAMESE_FONTS , 20 , italic = True)
         self.fontDraw = pygame.font.SysFont(VIETNAMESE_FONTS , 30 , bold = True)
         self.fontRedBlue = pygame.font.SysFont(VIETNAMESE_FONTS , 30 , bold = True)
-        self.Xicon = pygame.image.load("caroX.png").convert_alpha()
-        self.Oicon = pygame.image.load("caroO.png").convert_alpha()
+        self.Xicon = pygame.image.load("image/caroX.png").convert_alpha()
+        self.Oicon = pygame.image.load("image/caroO.png").convert_alpha()
+
+        # khởi tạo thông số mặc định của setting
+        self.players = ["Player1", "Player2"]
+        self.mode = "1 Player"
+        self.volume = 0.5
+        self.ai_enabled = True
+        self.ai = GomokuAI(NUM_ROW,NUM_COL)
+        self.reset()
+
+
+    # reset thông số mặc định của game màn hình 3
+    def reset(self):
+        self.pausing = False
+        self.player = 0
+        self.history = [[], []]
+        self.mark = [
+            [[False for j in range(NUM_COL)] for j in range(NUM_ROW)],
+            [[False for j in range(NUM_COL)] for j in range(NUM_ROW)],
+        ]
+        self.pos = [-1, -1]
+        self.ai.reset()
+    
+
+    # đọc thông số setting được truyền vào từ màn hình setting
+    def apply_config(self, config):
+        self.players = config["players"]
+        self.mode = config["mode"]
+        self.volume = config["volume"]
+        if self.mode == "1 Player":
+            self.ai_enabled = True
+        else: self.ai_enabled = False
+        self.reset()
         
-        
-    def handle_event(self, event , history , mark , player , pausing , pos):
+    def handle_event(self, event):
         if event.type == pygame.QUIT:
             return "QUIT"
        
-        if AI == False or player == 0:
+        if self.ai_enabled == False or self.player == 0:
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == pygame.BUTTON_LEFT: # click chuột trái để chọn tọa độ nước đi tiếp theo
                     [x , y] = event.pos
                     x = x // NUM_COL_CELL
                     y = y // NUM_ROW_CELL
-                    if Valid(x , y , mark):
-                        pos[0] = x
-                        pos[1] = y
+                    if Valid(x , y , self.mark):
+                        self.pos[0] = x
+                        self.pos[1] = y
                 elif event.button == pygame.BUTTON_RIGHT: # click chuột phải để hủy chọn tọa độ nước đi tiếp theo
                     [x , y] = event.pos
                     x = x // NUM_COL_CELL
                     y = y // NUM_ROW_CELL
-                    if x == pos[0] and y == pos[1]:
-                        pos[0] = -1
-                        pos[1] = -1
+                    if x == self.pos[0] and y == self.pos[1]:
+                        self.pos[0] = -1
+                        self.pos[1] = -1
         
-        if AI == False or player == 0:
-            if pausing == False and event.type == pygame.KEYDOWN:
-                if (event.key == pygame.K_x and player == 0) or (event.key == pygame.K_o and player == 1): # người chơi 0 là X , người chơi 1 là O
-                    [x , y] = pos
-                    if Valid(x , y , mark):
-                        mark[player][x][y] = True
-                        history[player].append([x , y])
-                        if AI == True:
-                            ai.apply_Human_move(x, y) 
+        if self.ai_enabled == False or self.player == 0:
+            if self.pausing == False and event.type == pygame.KEYDOWN:
+                if (event.key == pygame.K_x and self.player == 0) or (event.key == pygame.K_o and self.player == 1): # người chơi 0 là X , người chơi 1 là O
+                    [x , y] = self.pos
+                    if Valid(x , y , self.mark):
+                        self.mark[self.player][x][y] = True
+                        self.history[self.player].append([x , y])
+                        if self.ai_enabled == True:
+                            self.ai.apply_Human_move(x, y) 
                         # sau khi đi nước tọa độ điểm đi nước tiếp theo sẽ được hủy
-                        pos[0] = -1
-                        pos[1] = -1
+                        self.pos[0] = -1
+                        self.pos[1] = -1
                         return "XO"
-        elif AI == True and player == 1:
-            if pausing == False:
-                [x , y] = ai.best_move()
-                if Valid(x , y , mark):
-                    mark[player][x][y] = True
-                    history[player].append([x , y])
-                    ai.apply_AI_move(x, y)
+        elif self.ai_enabled == True and self.player == 1:
+            if self.pausing == False:
+                [x , y] = self.ai.best_move()
+                if Valid(x , y , self.mark):
+                    self.mark[self.player][x][y] = True
+                    self.history[self.player].append([x , y])
+                    self.ai.apply_AI_move(x, y)
                     # sau khi đi nước tọa độ điểm đi nước tiếp theo sẽ được hủy
-                    pos[0] = -1
-                    pos[1] = -1
+                    self.pos[0] = -1
+                    self.pos[1] = -1
                     return "XO"
         
-        if pausing:
+        if self.pausing:
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
-                    history[0].clear()
-                    history[1].clear()
-                    
-                    for p in range(2):
-                        for i in range(NUM_ROW):
-                            for j in range(NUM_COL):
-                                mark[p][i][j] = False
-                                
-                    ai.reset()
+                    self.reset()
                     return "Space"
                             
         
     def update(self):
         pass
         
-    def Draw(self , screen , history , pos):
+    def draw(self , screen):
         screen.fill(BACKGROUND) # tô nền màu đen
         
         # Vẽ bảng 
@@ -112,14 +133,14 @@ class PlayScreen:
         for i in range(NUM_COL + 1): # kẻ NUM_COL + 1 đường kẻ dọc
             pygame.draw.line(screen , WHITE , (NUM_COL_CELL * i , 0) , (NUM_COL_CELL * i , 600)) # trên "screen" màu trắng bắt đầu tại điểm (30 * i , 0) đến (30 * i , 600)
     
-        for [x , y] in history[0]: # tô màu các ô người chơi 1 đã chọn
+        for [x , y] in self.history[0]: # tô màu các ô người chơi 1 đã chọn
             screen.blit(self.Xicon ,  (x * NUM_COL_CELL + 1 , y * NUM_ROW_CELL + 1))
             
-        for [x , y] in history[1]: # tô màu các ô người chơi 1 đã chọn
+        for [x , y] in self.history[1]: # tô màu các ô người chơi 1 đã chọn
             screen.blit(self.Oicon ,  (x * NUM_COL_CELL + 1 , y * NUM_ROW_CELL + 1))
             
-        if Inside(pos[0] , pos[1]):
-            pygame.draw.rect(screen , WHITE , (pos[0] * NUM_COL_CELL + 1 , pos[1] * NUM_ROW_CELL + 1 , 29 , 29))
+        if Inside(self.pos[0] , self.pos[1]):
+            pygame.draw.rect(screen , WHITE , (self.pos[0] * NUM_COL_CELL + 1 , self.pos[1] * NUM_ROW_CELL + 1 , 29 , 29))
 
     def Win(self , grid , mark):
         
@@ -183,9 +204,9 @@ class PlayScreen:
         
         return "ToBeContinue"
     
-    def WhoIsWinner(self , mark):
-        RedIsWinner = self.Win(mark[0] , mark)
-        BlueIsWinner = self.Win(mark[1] , mark)
+    def WhoIsWinner(self):
+        RedIsWinner = self.Win(self.mark[0] , self.mark)
+        BlueIsWinner = self.Win(self.mark[1] , self.mark)
         if RedIsWinner == "Win":
             return "Red"
         
@@ -218,35 +239,27 @@ if __name__ == "__main__":
     screen = pygame.display.set_mode((601 , 601))
     pygame.display.set_caption('Caro Game')
     clock = pygame.time.Clock()
-    pausing = False
     running = True
     
     playscreen = PlayScreen();
     
-    player = 0
-    history = [[] , []]
-    mark = [[[False for j in range(NUM_COL)] for i in range(NUM_ROW)] , 
-            [[False for j in range(NUM_COL)] for i in range(NUM_ROW)]]
-    pos = [-1 , -1] # tọa độ ô đang được chọn để đánh nước tiếp theo
-    
     while running:
         
-        Winner = playscreen.WhoIsWinner(mark)
+        Winner = playscreen.WhoIsWinner()
         if Winner != "ToBeContinue":
-            pausing = True
+            playscreen.pausing = True
             playscreen.GameOver(screen , Winner)    
         else:
-            playscreen.Draw(screen , history , pos)
+            playscreen.draw(screen)
         
         for event in pygame.event.get():
-            option = playscreen.handle_event(event , history , mark , player , pausing , pos);
+            option = playscreen.handle_event(event);   
             if option == "QUIT":
                 running = False
             elif option == "XO":
-                player ^= 1
+                playscreen.player ^= 1
             elif option == "Space":
-                player = 0
-                pausing = False
+                playscreen.player = 0
     
                 
         pygame.display.flip()
