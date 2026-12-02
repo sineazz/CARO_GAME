@@ -6,16 +6,18 @@ if __name__ == "__main__":
     screen = pygame.display.set_mode((601, 601))
     pygame.display.set_caption("Caro Game")
     clock = pygame.time.Clock()
+
+    # Trạng thái ban đầu và khởi tạo các màn hình
     next_state = "START"
     start_screen = start_screen.StartScreen()
     setting_screen = setting_screen.SettingsScreen()
     play_screen = play_screen.PlayScreen()
+
     running = True
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
-
             if next_state == "START":
                 next_state = start_screen.handle_event(event)
             elif next_state == "SETTING":

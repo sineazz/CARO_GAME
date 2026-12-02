@@ -17,26 +17,23 @@ class StartScreen:
             if (self.quit_rect.collidepoint(event.pos)): return "QUIT"
         return "START"
     
-    def update(self):
-        # Cập nhật logic hiệu ứng (nếu có)
-        pass
 
     # Vẽ ra màn hình 2 nút bấm
     def draw(self, surface):
         surface.fill((255, 194, 203))
         play_color =  (38, 166, 91) if self.play_rect.collidepoint(pygame.mouse.get_pos()) else (46, 204, 113) # Màu xanh lá
-        pygame.draw.rect(surface, play_color, self.play_rect, border_radius=8)
+        pygame.draw.rect(surface, play_color, self.play_rect,border_radius=8)
         
         play_text = self.font.render("START", True, (255, 255, 255))
         play_text_rect = play_text.get_rect(center=self.play_rect.center)
-        surface.blit(play_text, play_text_rect)
+        surface.blit(play_text,play_text_rect)
 
         quit_color =  (204, 43, 25) if self.quit_rect.collidepoint(pygame.mouse.get_pos()) else (231, 76, 60) # Màu đỏ
-        pygame.draw.rect(surface, quit_color, self.quit_rect, border_radius=8)
+        pygame.draw.rect(surface,quit_color,self.quit_rect,border_radius=8)
 
         quit_text = self.font.render("QUIT", True, (255, 255, 255))
         quit_text_rect = quit_text.get_rect(center=self.quit_rect.center)
-        surface.blit(quit_text, quit_text_rect)
+        surface.blit(quit_text,quit_text_rect)
 
 if __name__ == "__main__":
     pygame.init()
@@ -59,7 +56,6 @@ if __name__ == "__main__":
                 print("--> Click QUIT: Thoát game")
                 running = False
 
-        start_page.update()
         start_page.draw(screen)
 
         pygame.display.flip()

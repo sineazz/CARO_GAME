@@ -1,6 +1,7 @@
 import pygame
 from ai import GomokuAI
 import sys
+import os
 
 # Màu
 BACKGROUND = (30 , 30 , 40)
@@ -29,8 +30,9 @@ class PlayScreen:
         self.fontPressSpace = pygame.font.SysFont(VIETNAMESE_FONTS , 20 , italic = True)
         self.fontDraw = pygame.font.SysFont(VIETNAMESE_FONTS , 30 , bold = True)
         self.fontRedBlue = pygame.font.SysFont(VIETNAMESE_FONTS , 30 , bold = True)
-        self.Xicon = pygame.image.load("image/caroX.png").convert_alpha()
-        self.Oicon = pygame.image.load("image/caroO.png").convert_alpha()
+        BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+        self.Xicon = pygame.image.load(os.path.join(BASE_DIR, "image", "caroX.png")).convert_alpha()
+        self.Oicon = pygame.image.load(os.path.join(BASE_DIR, "image", "caroO.png")).convert_alpha()
 
         # khởi tạo thông số mặc định của setting
         self.players = ["Player1", "Player2"]
