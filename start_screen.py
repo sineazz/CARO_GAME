@@ -10,39 +10,34 @@ class StartScreen:
         # Tạo 2 hình chữ nhật của 2 nút play và quit
         self.play_rect = pygame.Rect(200,220,200,60)
         self.quit_rect = pygame.Rect(200,300,200,60)
-
     # Kiểm tra xem con trỏ chuột click vào ô play hay quit
     def handle_event(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if (self.play_rect.collidepoint(event.pos)): return "SETTING"
             if (self.quit_rect.collidepoint(event.pos)): return "QUIT"
         return "START"
-
+    
     def update(self):
         # Cập nhật logic hiệu ứng (nếu có)
         pass
 
     # Vẽ ra màn hình 2 nút bấm
     def draw(self, surface):
-        surface.fill((240, 240, 240))
-        play_color = (46, 204, 113)
+        surface.fill((255, 194, 203))
+        play_color =  (38, 166, 91) if self.play_rect.collidepoint(pygame.mouse.get_pos()) else (46, 204, 113) # Màu xanh lá
         pygame.draw.rect(surface, play_color, self.play_rect, border_radius=8)
         
-        play_text = self.font.render("CHƠI", True, (255, 255, 255))
+        play_text = self.font.render("START", True, (255, 255, 255))
         play_text_rect = play_text.get_rect(center=self.play_rect.center)
         surface.blit(play_text, play_text_rect)
 
-        quit_color = (231, 76, 60)
+        quit_color =  (204, 43, 25) if self.quit_rect.collidepoint(pygame.mouse.get_pos()) else (231, 76, 60) # Màu đỏ
         pygame.draw.rect(surface, quit_color, self.quit_rect, border_radius=8)
 
-        quit_text = self.font.render("THOÁT", True, (255, 255, 255))
+        quit_text = self.font.render("QUIT", True, (255, 255, 255))
         quit_text_rect = quit_text.get_rect(center=self.quit_rect.center)
         surface.blit(quit_text, quit_text_rect)
 
-
-# =======================================================
-# KHỐI TEST CHẠY ĐỘC LẬP (CHỈ CHẠY KHI BẤM RUN FILE NÀY)
-# =======================================================
 if __name__ == "__main__":
     pygame.init()
     screen = pygame.display.set_mode((600, 600))
