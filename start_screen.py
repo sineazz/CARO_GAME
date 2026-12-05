@@ -8,23 +8,31 @@ class StartScreen:
         self.font = pygame.font.SysFont(VIETNAMESE_FONTS, 28, bold=True)
 
         # Tạo 2 hình chữ nhật của 2 nút play và quit
-        self.play_rect = pygame.Rect(200,220,200,60)
-        self.quit_rect = pygame.Rect(200,300,200,60)
-    # Kiểm tra xem con trỏ chuột click vào ô play hay quit
+        self.continue_rect = pygame.Rect(540,240,200,60)
+        self.play_rect = pygame.Rect(540,320,200,60)
+        self.quit_rect = pygame.Rect(540,400,200,60)
+    # Kiểm tra xem con trỏ chuột click vào ô continue hay play hay quit
     def handle_event(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if (self.play_rect.collidepoint(event.pos)): return "SETTING"
             if (self.quit_rect.collidepoint(event.pos)): return "QUIT"
+            if (self.continue_rect.collidepoint(event.pos)): return "HISTORY"
         return "START"
     
 
     # Vẽ ra màn hình 2 nút bấm
     def draw(self, surface):
         surface.fill((255, 194, 203))
+        continue_color = (204, 102, 0) if self.continue_rect.collidepoint(pygame.mouse.get_pos()) else (255, 128, 0) # Màu cam
+        pygame.draw.rect(surface,continue_color,self.continue_rect,border_radius=8)
+        continue_text = self.font.render("CONTINUE",True, (255,255,255))
+        continue_text_rect = continue_text.get_rect(center=self.continue_rect.center)
+        surface.blit(continue_text,continue_text_rect)
+
         play_color =  (38, 166, 91) if self.play_rect.collidepoint(pygame.mouse.get_pos()) else (46, 204, 113) # Màu xanh lá
         pygame.draw.rect(surface, play_color, self.play_rect,border_radius=8)
-        
-        play_text = self.font.render("START", True, (255, 255, 255))
+
+        play_text = self.font.render("NEW GAME", True, (255, 255, 255))
         play_text_rect = play_text.get_rect(center=self.play_rect.center)
         surface.blit(play_text,play_text_rect)
 
@@ -37,7 +45,7 @@ class StartScreen:
 
 if __name__ == "__main__":
     pygame.init()
-    screen = pygame.display.set_mode((600, 600))
+    screen = pygame.display.set_mode((1280, 720))
     pygame.display.set_caption("Caro Game")
     clock = pygame.time.Clock()
 
