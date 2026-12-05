@@ -3,7 +3,7 @@ import sys
 import setting_screen,start_screen,play_screen
 if __name__ == "__main__":
     pygame.init()
-    screen = pygame.display.set_mode((601, 601))
+    screen = pygame.display.set_mode((1280, 720), pygame.SCALED | pygame.RESIZABLE)
     pygame.display.set_caption("Caro Game")
     clock = pygame.time.Clock()
 
