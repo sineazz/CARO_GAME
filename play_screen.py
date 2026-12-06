@@ -4,7 +4,7 @@ import sys
 import os
 
 # Màu
-BACKGROUND = (30 , 30 , 40)
+BACKGROUND = (255 , 194 , 203)
 BLACK = (0 , 0 , 0)
 WHITE = (255 , 255 , 255)
 RED = (255 , 0 , 0)
@@ -121,6 +121,8 @@ class PlayScreen:
         
     def update(self):
         pass
+
+    
         
     def draw(self , screen):
         screen.fill(BACKGROUND) # tô nền màu đen
@@ -243,7 +245,7 @@ if __name__ == "__main__":
     clock = pygame.time.Clock()
     running = True
     
-    playscreen = PlayScreen();
+    playscreen = PlayScreen()
     
     while running:
         

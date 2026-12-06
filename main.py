@@ -1,33 +1,43 @@
 import pygame
 import sys
-import setting_screen,start_screen,play_screen
+import setting_screen,start_screen,play_screen, bang_thoat, gamehistory_screen
 if __name__ == "__main__":
     pygame.init()
-    screen = pygame.display.set_mode((601, 601))
+    screen = pygame.display.set_mode((1280, 720), pygame.SCALED | pygame.RESIZABLE)
     pygame.display.set_caption("Caro Game")
     clock = pygame.time.Clock()
 
-    # --- GIAI ĐOẠN 2: KHỞI TẠO CÁC MÀN HÌNH ---
+    # Trạng thái ban đầu và khởi tạo các màn hình
     next_state = "START"
     start_screen = start_screen.StartScreen()
     setting_screen = setting_screen.SettingsScreen()
     play_screen = play_screen.PlayScreen()
+    gamehistory_screen = gamehistory_screen.GameHistory()        
 
     popup_thoat = bang_thoat.BangThoat(1280, 720)
 
-    # --- GIAI ĐOẠN 3: NẠP CÁC TÀI NGUYÊN BÊN NGOÀI ---
-    # img = pygame.image.load("anh.png")
-    # font = pygame.font.SysFont("Arial", 30)
-    # sound = pygame.mixer.Sound("nhac.wav")
-
-    # --- GIAI ĐOẠN 4: VÒNG LẶP CHÍNH (GAME LOOP) ---
     running = True
     while running:
         for event in pygame.event.get():
+
             if event.type == pygame.QUIT:
-                running = False
+                popup_thoat.is_active = True
+            
+            if popup_thoat.is_active:
+                ket_qua = popup_thoat.handle_event(event)
+                if ket_qua == "YES":
+                    running = False  
+                continue
+
             if next_state == "START":
                 next_state = start_screen.handle_event(event)
+            elif next_state == "HISTORY":
+                nxt, file_chosen = gamehistory_screen.handle_event(event)
+                next_state = nxt
+                if next_state == "GAME":
+                    None
+                    # PHAT save du lieu tro choi vao folder savegame nha
+                    # play_screen.getdata(file_chosen) PHAT lay duong dan DAY DU tu bien: file_chosen
             elif next_state == "SETTING":
                 res,config_data = setting_screen.handle_event(event)
                 if res is not None:
@@ -35,7 +45,6 @@ if __name__ == "__main__":
                     if res == "GAME" and config_data is not None:
                         play_screen.apply_config(config_data)
             elif next_state == "QUIT":
-
                 popup_thoat.is_active = True
                 next_state = "START"
             elif next_state == "GAME":
@@ -44,9 +53,11 @@ if __name__ == "__main__":
                     play_screen.player ^= 1
                 elif option == "Space":
                     play_screen.player = 0
-            
+
         if next_state == "START":
             start_screen.draw(screen)
+        elif next_state == "HISTORY":
+            gamehistory_screen.draw(screen)
         elif next_state == "SETTING":
             setting_screen.draw(screen)
         elif next_state == "GAME":
