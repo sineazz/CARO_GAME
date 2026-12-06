@@ -1,6 +1,6 @@
 import pygame
 import sys
-import setting_screen,start_screen,play_screen, bang_thoat, gamehistory_screen
+import setting_screen,start_screen,play_screen, bang_thoat, gamehistory_screen, load_game
 if __name__ == "__main__":
     pygame.init()
     screen = pygame.display.set_mode((1280, 720), pygame.SCALED | pygame.RESIZABLE)
@@ -35,9 +35,12 @@ if __name__ == "__main__":
                 nxt, file_chosen = gamehistory_screen.handle_event(event)
                 next_state = nxt
                 if next_state == "GAME":
-                    None
+                    #None
                     # PHAT save du lieu tro choi vao folder savegame nha
                     # play_screen.load_game_data(file_chosen) PHAT lay duong dan DAY DU tu bien: file_chosen
+                    loader = load_game.LoadGame(file_chosen, play_screen)
+                    loader.LoadSaveGame()
+
             elif next_state == "SETTING":
                 res,config_data = setting_screen.handle_event(event)
                 if res is not None:
