@@ -37,7 +37,7 @@ if __name__ == "__main__":
                 if next_state == "GAME":
                     None
                     # PHAT save du lieu tro choi vao folder savegame nha
-                    # play_screen.getdata(file_chosen) PHAT lay duong dan DAY DU tu bien: file_chosen
+                    # play_screen.load_game_data(file_chosen) PHAT lay duong dan DAY DU tu bien: file_chosen
             elif next_state == "SETTING":
                 res,config_data = setting_screen.handle_event(event)
                 if res is not None:
