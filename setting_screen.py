@@ -188,27 +188,27 @@ class SettingsScreen:
         self.label_font = pygame.font.SysFont(fonts, 21, bold=True)
 
         # Tọa độ căn chỉnh cân đối trên khung 601x601
-        label_x = 85     # Cột nhãn bên trái
-        control_x = 240  # Cột điều khiển bên phải
-        control_w = 275  # Độ rộng chuẩn của khối bên phải
+        label_x = 340     # Cột nhãn bên trái
+        control_x = 540  # Cột điều khiển bên phải
+        control_w = 400  # Độ rộng chuẩn của khối bên phải
 
         self.label_x = label_x
 
         # 1. Nút Back (Góc trên bên trái) & Nút Start (Góc trên bên phải)
-        self.rect_back = pygame.Rect(25, 25, 130, 46)
-        self.rect_play = pygame.Rect(601 - 25 - 130, 25, 130, 46)
+        self.rect_back = pygame.Rect(40, 30, 200, 60)
+        self.rect_play = pygame.Rect(1280 - 40 - 200, 30, 200, 60)  # x = 1090
 
         # 2. Nhapten (Nickname - 2 ô xếp dọc)
-        self.name_input = Nhapten(x=control_x, y=185, box_width=control_w, box_height=42, gap=62)
+        self.name_input = Nhapten(x=control_x, y=200, box_width=control_w, box_height=42, gap=62)
 
         # 3. OptionSelector (Game mode - 2 nút ngang hàng, tổng rộng = 130 + 15 + 130 = 275)
         self.mode_selector = OptionSelector(
             options=["1 Player", "2 Player"],
             x=control_x,
-            y=330,
-            btn_width=130,
-            btn_height=44,
-            gap=15
+            y=375,
+            btn_width=190,
+            btn_height=48,
+            gap=20
         )
         # Đồng bộ trạng thái ban đầu
         self.name_input.set_mode(self.mode_selector.get_value())
@@ -216,9 +216,9 @@ class SettingsScreen:
         # 4. Slider (Âm lượng - chừa 50px bên phải cho chữ "100%")
         self.volume_slider = Slider(
             x=control_x,
-            y=430,
-            width=control_w - 50,
-            height=10,
+            y=490,
+            width=control_w - 60,
+            height=12,
             initial_val=0.5
         )
 
@@ -270,7 +270,7 @@ class SettingsScreen:
 
         # Tiêu đề ở giữa 2 nút trên cùng
         title = self.title_font.render("SETTINGS", True, (41, 128, 185))
-        surface.blit(title, title.get_rect(center=(300, 48)))
+        surface.blit(title, title.get_rect(center=(640, 56)))
 
         # Nút Start (phải)
         play_color = (39, 174, 96) if self.rect_play.collidepoint(mouse_pos) else (46, 204, 113)
@@ -302,7 +302,7 @@ class SettingsScreen:
 if __name__ == "__main__":
     pygame.init()
     pygame.mixer.init()
-    screen = pygame.display.set_mode((601, 601))
+    screen = pygame.display.set_mode((1280, 720))
     pygame.display.set_caption("Settings Screen")
     clock = pygame.time.Clock()
 
