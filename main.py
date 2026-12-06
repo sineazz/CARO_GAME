@@ -1,6 +1,6 @@
 import pygame
 import sys
-import setting_screen,start_screen,play_screen
+import setting_screen,start_screen,play_screen, bang_thoat
 if __name__ == "__main__":
     pygame.init()
     screen = pygame.display.set_mode((1280, 720), pygame.SCALED | pygame.RESIZABLE)
@@ -13,11 +13,20 @@ if __name__ == "__main__":
     setting_screen = setting_screen.SettingsScreen()
     play_screen = play_screen.PlayScreen()
 
+    popup_thoat = bang_thoat.BangThoat(1280, 720)
+
     running = True
     while running:
         for event in pygame.event.get():
+
             if event.type == pygame.QUIT:
-                running = False
+                popup_thoat.is_active = True
+            
+            if popup_thoat.is_active:
+                ket_qua = popup_thoat.handle_event(event)
+                if ket_qua == "YES":
+                    running = False  
+                continue
             if next_state == "START":
                 next_state = start_screen.handle_event(event)
             elif next_state == "SETTING":
@@ -27,7 +36,9 @@ if __name__ == "__main__":
                     if res == "GAME" and config_data is not None:
                         play_screen.apply_config(config_data)
             elif next_state == "QUIT":
-                running = False
+
+                popup_thoat.is_active = True
+                next_state = "START"
             elif next_state == "GAME":
                 option = play_screen.handle_event(event)
                 if option == "XO":
@@ -46,6 +57,7 @@ if __name__ == "__main__":
                 play_screen.GameOver(screen, Winner)
             else:
                 play_screen.draw(screen)
+        popup_thoat.draw(screen)
         pygame.display.flip()
         clock.tick(60)
 
