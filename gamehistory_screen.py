@@ -3,7 +3,8 @@ import sys
 import pygame 
 
 WIDTH, HEIGHT = 1280, 720    
-TARGET_FOLDER = "./savegame" 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+TARGET_FOLDER = os.path.join(BASE_DIR, "savegame")
 
 # Bảng màu pastel tối giản (định dạng RGB)
 BG_COLOR = (255, 194, 203)      # Màu hồng pastel nền toàn màn hình
@@ -26,10 +27,12 @@ class FileListView:
         self.files = self.load_files()    # Đọc danh sách file từ thư mục ngay khi khởi tạo
 
     def load_files(self):  # Hàm lấy danh sách tên các file trong thư mục
+        print(self.folder_path)
         if not os.path.exists(self.folder_path):  # Nếu thư mục không tồn tại
             return []                             # Trả về danh sách rỗng
         # Lọc lấy các mục là file (bỏ qua thư mục con)
         files = [f for f in os.listdir(self.folder_path) if os.path.isfile(os.path.join(self.folder_path, f))]
+        print(files)
         return sorted(files, key=str.lower)  # Sắp xếp tên file theo thứ tự A-Z (không phân biệt hoa/thường)
 
     def get_selected_path(self):  # Hàm lấy đường dẫn đầy đủ của file đang chọn
@@ -88,7 +91,7 @@ class GameHistory:
         panel_y = 115                        # Tọa độ Y cách mép trên 115px
 
         # Khởi tạo thành phần danh sách file nằm bên trong GameHistory
-        self.file_list = FileListView(os.path.abspath(folder_path), (panel_x, panel_y, panel_w, panel_h), self.font)
+        self.file_list = FileListView(folder_path, (panel_x, panel_y, panel_w, panel_h), self.font)
 
         btn_y = panel_y + panel_h + 30  # Tọa độ Y của hàng nút bấm (cách đáy khung danh sách 30px)
         self.back_btn = pygame.Rect(panel_x, btn_y, 170, 52)                      # Nút "Quay lại" căn thẳng mép trái khung
@@ -140,17 +143,19 @@ def main():
     clock = pygame.time.Clock()                           
     game_history = GameHistory()                        
 
-    # while True:  
-    #     for event in pygame.event.get():
-    #         if event.type == pygame.QUIT: 
-    #             pygame.quit()
-    #             sys.exit()
+    while True:  
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT: 
+                pygame.quit()
+                sys.exit()
 
-    #         result = game_history.handle_event(event)    
+            result, chosen = game_history.handle_event(event)    
+            if result == "GAME":
+                print(chosen)
 
-    #     game_history.draw(screen)  
-    #     pygame.display.flip()     
-    #     clock.tick(60)          
+        game_history.draw(screen)  
+        pygame.display.flip()     
+        clock.tick(60)          
 
 
 if __name__ == "__main__": 
