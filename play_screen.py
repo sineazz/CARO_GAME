@@ -44,7 +44,7 @@ class PlayScreen:
         self.Xicon = pygame.image.load(os.path.join(BASE_DIR, "image", "caroX.png")).convert_alpha()
         self.Oicon = pygame.image.load(os.path.join(BASE_DIR, "image", "caroO.png")).convert_alpha()
         self.rounds = 1
-        self.active = True
+        self.active = False
 
         # Khởi tạo thông số mặc định của setting
         self.players = ["Player1", "Player2"]

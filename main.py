@@ -72,6 +72,10 @@ if __name__ == "__main__":
                     play_screen.player = 0
                     play_screen.rounds = 1
 
+        if next_state == "GAME":
+            play_screen.active = True
+        else:
+            play_screen.active = False
         if next_state == "START":
             start_screen.draw(screen)
         elif next_state == "HISTORY":

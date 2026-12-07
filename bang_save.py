@@ -6,9 +6,9 @@ class BangSave:
         self.is_active = False
         
         # Font chữ
-        self.font_title = pygame.font.SysFont("arial", 32, bold=True)
-        self.font_input = pygame.font.SysFont("arial", 24)
-        self.font_btn = pygame.font.SysFont("arial", 26, bold=True)
+        self.font_title = pygame.font.SysFont("segoe ui,arial, tahoma", 32, bold=True)
+        self.font_input = pygame.font.SysFont("segoe ui,arial, tahoma", 24)
+        self.font_btn = pygame.font.SysFont("segoe ui,arial, tahoma", 26, bold=True)
         
         # Lớp phủ mờ toàn màn hình
         self.overlay = pygame.Surface((screen_width, screen_height), pygame.SRCALPHA)
