@@ -80,8 +80,8 @@ class GameHistory:
     def __init__(self, folder_path=TARGET_FOLDER, width=WIDTH, height=HEIGHT):
         self.width = width    # Chiều rộng màn hình
         self.height = height  # Chiều cao màn hình
-        self.title_font = pygame.font.SysFont("arial, tahoma", 40, bold=True)  # Phông chữ tiêu đề lớn in đậm
-        self.font = pygame.font.SysFont("arial, tahoma", 22)                   # Phông chữ thường cho danh sách & nút
+        self.title_font = pygame.font.SysFont("segoe ui, arial, tahoma", 40, bold=True)  # Phông chữ tiêu đề lớn in đậm
+        self.font = pygame.font.SysFont("segoe ui, arial, tahoma", 21, bold = True)                   # Phông chữ thường cho danh sách & nút
 
         panel_w, panel_h = 840, 460          # Kích thước khung danh sách (rộng 840, cao 460)
         panel_x = (width - panel_w) // 2     # Tọa độ X để khung nằm chính giữa màn hình
@@ -123,14 +123,16 @@ class GameHistory:
         self.file_list.draw(surface)
 
         # Vẽ nút "Quay lại" (nền kem hồng + viền)
-        pygame.draw.rect(surface, BTN_BACK, self.back_btn, border_radius=8)
+        color_back = (230, 126, 34) if self.back_btn.collidepoint(pygame.mouse.get_pos()) else (243, 156, 18)
+        pygame.draw.rect(surface, color_back, self.back_btn, border_radius=8)
         pygame.draw.rect(surface, BORDER_COLOR, self.back_btn, width=2, border_radius=8)
-        back_txt = self.font.render("Quay lại", True, TEXT_COLOR)
+        back_txt = self.font.render("Back", True, (255,255,255))
         surface.blit(back_txt, back_txt.get_rect(center=self.back_btn.center))
 
         # Vẽ nút "Tiếp tục" (nền hồng dâu + chữ trắng)
-        pygame.draw.rect(surface, BTN_CONTINUE, self.continue_btn, border_radius=8)
-        cont_txt = self.font.render("Tiếp tục", True, (255, 255, 255))
+        color_continue = (39, 174, 96) if self.continue_btn.collidepoint(pygame.mouse.get_pos()) else (46, 204, 113)
+        pygame.draw.rect(surface, color_continue, self.continue_btn, border_radius=8)
+        cont_txt = self.font.render("Continue", True, (255, 255, 255))
         surface.blit(cont_txt, cont_txt.get_rect(center=self.continue_btn.center))
 
 

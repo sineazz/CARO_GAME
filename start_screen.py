@@ -23,7 +23,7 @@ class StartScreen:
     # Vẽ ra màn hình 2 nút bấm
     def draw(self, surface):
         surface.fill((255, 194, 203))
-        continue_color = (204, 102, 0) if self.continue_rect.collidepoint(pygame.mouse.get_pos()) else (255, 128, 0) # Màu cam
+        continue_color = (230, 126, 34) if self.continue_rect.collidepoint(pygame.mouse.get_pos()) else (243, 156, 18) # Màu cam
         pygame.draw.rect(surface,continue_color,self.continue_rect,border_radius=8)
         continue_text = self.font.render("CONTINUE",True, (255,255,255))
         continue_text_rect = continue_text.get_rect(center=self.continue_rect.center)
