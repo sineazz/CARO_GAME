@@ -85,32 +85,27 @@ class PlayScreen:
             return "QUIT"
 
         if self.ai_enabled == False or self.player == 0:
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                if event.button == pygame.BUTTON_LEFT:  # click chuột trái để chọn tọa độ nước đi tiếp theo
-                    [x, y] = event.pos
-                    x = x // NUM_COL_CELL
-                    y = y // NUM_ROW_CELL
-                    if Valid(x, y, self.mark):
-                        self.pos[0] = x - 2
-                        self.pos[1] = y - 2
-                        print(self.pos)
-                elif event.button == pygame.BUTTON_RIGHT:  # click chuột phải để hủy chọn tọa độ nước đi tiếp theo
-                    [x, y] = event.pos
-                    x = x // NUM_COL_CELL
-                    y = y // NUM_ROW_CELL
-                    if x - 2 == self.pos[0] and y - 2 == self.pos[1]:
-                        self.pos[0] = -1
-                        self.pos[1] = -1
+            [x, y] = pygame.mouse.get_pos()
+            x = x // NUM_COL_CELL
+            y = y // NUM_ROW_CELL
+            if Valid(x, y, self.mark):
+                self.pos[0] = x - 2
+                self.pos[1] = y - 2
+            else:
+                self.pos[0] = -1
+                self.pos[1] = -1
 
         if self.ai_enabled == False or self.player == 0:
-            if self.pausing == False and event.type == pygame.KEYDOWN:
-                if (event.key == pygame.K_x and self.player == 0) or (event.key == pygame.K_o and self.player == 1):  # người chơi 0 là X , người chơi 1 là O
-                    [x, y] = self.pos
-                    if Valid(x + 2, y + 2, self.mark):
-                        self.mark[self.player][x][y] = True
-                        self.history[self.player].append([x, y])
+            if self.pausing == False and event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == pygame.BUTTON_LEFT:  # người chơi 0 là X , người chơi 1 là O
+                    [x, y] = event.pos
+                    x = x // NUM_COL_CELL
+                    y = y // NUM_ROW_CELL
+                    if Valid(x , y , self.mark):
+                        self.mark[self.player][x - 2][y - 2] = True
+                        self.history[self.player].append([x - 2, y - 2])
                         if self.ai_enabled == True:
-                            self.ai.apply_Human_move(x, y)
+                            self.ai.apply_Human_move(x - 2 , y - 2)
                         # sau khi đi nước tọa độ điểm đi nước tiếp theo sẽ được hủy
                         self.pos[0] = -1
                         self.pos[1] = -1
@@ -196,8 +191,8 @@ class PlayScreen:
             screen.blit(name_surf, name_rect)
 
         # Dòng nhắc phím thao tác ngay dưới 2 thẻ
-        hint_surf = self.fontPressSpace.render("Click chọn ô -> Bấm phím X / O để đánh", True, BORDER_COLOR)
-        screen.blit(hint_surf, hint_surf.get_rect(center=(970, 430)))
+        # hint_surf = self.fontPressSpace.render("Click chọn ô -> Bấm phím X / O để đánh", True, BORDER_COLOR)
+        # screen.blit(hint_surf, hint_surf.get_rect(center=(970, 430)))
     
     def draw(self, screen):
         screen.fill(BACKGROUND)
