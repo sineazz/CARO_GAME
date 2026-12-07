@@ -1,3 +1,12 @@
+# Format Input
+# Mode (0/1 - 0: 2 players. 1: 1 player)
+# Name Player 1
+# Name Player 2 (Nếu mode == 0)
+# n (Tổng số bước đi)
+# [x, y] (n dòng, X đi trước 0 đi sau)
+# volume_val (giá trị volume)
+
+
 import pygame
 import play_screen
 import sys, os
@@ -16,7 +25,7 @@ class LoadGame:
         
         #Read file_chosen.bin
 
-        mode = int(lines[0].strip())        # 0 : 2 player, 1 : 1 player
+        mode = int(lines[0].strip())    
         player1 = lines[1].strip()
 
         index_line = 2
@@ -34,12 +43,15 @@ class LoadGame:
         for i in range(n):
             x, y = map(int, lines[index_line + i].split())  
             moves.append([x, y])
+        index_line += n
+
+        volume_val = float(lines[index_line].strip())
 
         #Apply config
         config = {
             "players": [player1, player2],
             "mode": "1 Player" if mode == 1 else "2 Players",
-            "volume": self.game.volume
+            "volume": volume_val
         }
         self.game.apply_config(config)
 
