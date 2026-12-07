@@ -39,6 +39,8 @@ class PlayScreen:
         self.fontRedBlue = pygame.font.SysFont(VIETNAMESE_FONTS, 30, bold=True)
         self.fontRoundLabel = pygame.font.SysFont(VIETNAMESE_FONTS, 20, bold=True)
         self.fontRounds = pygame.font.SysFont(VIETNAMESE_FONTS, 44, bold=True)
+        self.fontPlayerName = pygame.font.SysFont(VIETNAMESE_FONTS, 24, bold=True)
+        self.fontTurnStatus = pygame.font.SysFont(VIETNAMESE_FONTS, 15, italic=True)
 
         BASE_DIR = os.path.dirname(os.path.abspath(__file__))
         self.Xicon = pygame.image.load(os.path.join(BASE_DIR, "image", "caroX.png")).convert_alpha()
@@ -165,12 +167,44 @@ class PlayScreen:
         round_rect = round_surf.get_rect(center=(card_rect.centerx, card_rect.top + 76))
         screen.blit(round_surf, round_rect)
 
+    def draw_turn_cards(self, screen):
+        icons = [self.Xicon, self.Oicon]
+
+        for i in range(2):
+            card_rect = pygame.Rect(790, 200 + i * 110, 360, 90)
+            is_turn = (self.player == i)
+
+            if is_turn:
+                # Thẻ của người ĐANG tới lượt: nền sáng, chữ đậm
+                bg_color = BOARD
+                name_color = BLACK
+            else:
+                # Thẻ của người ĐANG chờ: nền dịu hơn, chữ mờ
+                bg_color = (245, 225, 230)
+                name_color = (140, 120, 130)
+
+            # Vẽ nền thẻ (không viền)
+            pygame.draw.rect(screen, bg_color, card_rect, border_radius=16)
+
+            # Phóng to nhẹ icon X/O lên 42x42 cho cân đối trong thẻ
+            big_icon = pygame.transform.smoothscale(icons[i], (42, 42))
+            screen.blit(big_icon, (card_rect.x + 22, card_rect.centery - 21))
+
+            # Vẽ tên người chơi căn giữa theo chiều dọc
+            name_surf = self.fontPlayerName.render(self.players[i], True, name_color)
+            name_rect = name_surf.get_rect(midleft=(card_rect.x + 80, card_rect.centery))
+            screen.blit(name_surf, name_rect)
+
+        # Dòng nhắc phím thao tác ngay dưới 2 thẻ
+        hint_surf = self.fontPressSpace.render("Click chọn ô -> Bấm phím X / O để đánh", True, BORDER_COLOR)
+        screen.blit(hint_surf, hint_surf.get_rect(center=(970, 430)))
+    
     def draw(self, screen):
         screen.fill(BACKGROUND)
 
         # Vẽ thẻ hiển thị Round
         self.draw_round_card(screen)
-
+        self.draw_turn_cards(screen)
         # Vẽ bảng (mỗi ô 30x30 pixel -> bảng 20x20 ô)
         pygame.draw.rect(screen, BOARD, (60, 60, 600, 600))
 

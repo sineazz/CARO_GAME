@@ -120,7 +120,7 @@ class Nhapten:
 
     def get_names(self):
         if self.num_boxes == 1:
-            return [self.names[0], "Bot (AI)"]
+            return [self.names[0], "AI"]
         return [self.names[0], self.names[1]]
 
 
