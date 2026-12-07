@@ -1,4 +1,5 @@
 import pygame
+import save_game
 
 class BangThoat:
     def __init__(self, screen_width=1280, screen_height=720):

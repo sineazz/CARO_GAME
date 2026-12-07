@@ -1,6 +1,6 @@
 import pygame
 import sys
-import setting_screen,start_screen,play_screen, bang_thoat, gamehistory_screen, load_game
+import setting_screen,start_screen,play_screen, bang_thoat, bang_save, gamehistory_screen, load_game, save_game
 if __name__ == "__main__":
     pygame.init()
     screen = pygame.display.set_mode((1280, 720), pygame.SCALED | pygame.RESIZABLE)
@@ -12,16 +12,30 @@ if __name__ == "__main__":
     start_screen = start_screen.StartScreen()
     setting_screen = setting_screen.SettingsScreen()
     play_screen = play_screen.PlayScreen()
-    gamehistory_screen = gamehistory_screen.GameHistory()        
-
+    gamehistory_screen = gamehistory_screen.GameHistory()
     popup_thoat = bang_thoat.BangThoat(1280, 720)
+    save_box = bang_save.BangSave(1280 , 720)
 
     running = True
     while running:
         for event in pygame.event.get():
-
             if event.type == pygame.QUIT:
-                popup_thoat.is_active = True
+                if play_screen.active:
+                    save_box.is_active = True
+                else:
+                    popup_thoat.is_active = True
+    
+            if save_box.is_active:
+                res = save_box.handle_event(event)
+                if res is not None:
+                    action, file_name = res
+                    if action == "YES":
+                        saver = save_game.SaveGame(file_name , play_screen)
+                        saver.SaveCurrentGame()
+                        
+                    if action == "YES" or action == "NO":
+                        running = False
+                continue
             
             if popup_thoat.is_active:
                 ket_qua = popup_thoat.handle_event(event)
@@ -53,8 +67,10 @@ if __name__ == "__main__":
                 option = play_screen.handle_event(event)
                 if option == "XO":
                     play_screen.player ^= 1
+                    play_screen.rounds += 1
                 elif option == "Space":
                     play_screen.player = 0
+                    play_screen.rounds = 1
 
         if next_state == "START":
             start_screen.draw(screen)
@@ -70,6 +86,7 @@ if __name__ == "__main__":
             else:
                 play_screen.draw(screen)
         popup_thoat.draw(screen)
+        save_box.draw(screen)
         pygame.display.flip()
         clock.tick(60)
 
