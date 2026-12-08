@@ -36,6 +36,7 @@ class LoadGame:
             player2 = "AI"
 
         n = int(lines[index_line].strip())
+        
         index_line += 1
 
         moves = []
@@ -54,7 +55,7 @@ class LoadGame:
             "volume": volume_val
         }
         self.game.apply_config(config)
-
+        self.game.rounds = n + 1
         #Tao lai ban co
         for i in range(n):
             x, y = moves[i]
