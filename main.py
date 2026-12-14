@@ -72,11 +72,21 @@ if __name__ == "__main__":
                     play_screen.player = 0
                     play_screen.rounds = 1
                 elif option == "BACK":
-                    if play_screen.history[play_screen.player ^ 1]:
+                    if play_screen.ai_enabled == False and play_screen.history[play_screen.player ^ 1]:
                         [x , y] = play_screen.history[play_screen.player ^ 1].pop()
                         play_screen.mark[play_screen.player ^ 1][x][y] = 0
                         play_screen.player ^= 1
                         play_screen.rounds -= 1
+                    elif play_screen.ai_enabled == True and play_screen.player == 0:
+                        if play_screen.history[play_screen.player ^ 1]:
+                            [x , y] = play_screen.history[play_screen.player ^ 1].pop()
+                            play_screen.mark[play_screen.player ^ 1][x][y] = 0
+                            play_screen.player ^= 1
+                            play_screen.rounds -= 1
+                            [x , y] = play_screen.history[play_screen.player ^ 1].pop()
+                            play_screen.mark[play_screen.player ^ 1][x][y] = 0
+                            play_screen.player ^= 1
+                            play_screen.rounds -= 1
                         
                 
 
