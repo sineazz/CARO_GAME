@@ -253,7 +253,7 @@ class SettingsScreen:
         return None, None
 
 
-    // Cấu hình của ván chơi
+    # Cấu hình của ván chơi
     def get_config(self):
         return {
             "players": self.name_input.get_names(),
