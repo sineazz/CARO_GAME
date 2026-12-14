@@ -210,13 +210,24 @@ class SettingsScreen:
             btn_height=48,
             gap=20
         )
+
+        # OptionSelector (Luật chơi)
+        self.rule_selector = OptionSelector(
+            options=["Tự do", "Chặn 2 đầu"],
+            x=control_x,
+            y=455,
+            btn_width=190,
+            btn_height=48,
+            gap=20
+        )
+
         # Đồng bộ trạng thái ban đầu
         self.name_input.set_mode(self.mode_selector.get_value())
 
         # 4. Slider (Âm lượng - chừa 50px bên phải cho chữ "100%")
         self.volume_slider = Slider(
             x=control_x,
-            y=490,
+            y=555,
             width=control_w - 60,
             height=12,
             initial_val=0.5
@@ -229,26 +240,25 @@ class SettingsScreen:
         # Liên kết OptionSelector -> Nhapten
         if self.mode_selector.handle_event(event):
             self.name_input.set_mode(self.mode_selector.get_value())
-
+        self.rule_selector.handle_event(event)
         self.name_input.handle_event(event)
         self.volume_slider.handle_event(event)
 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.rect_play.collidepoint(event.pos):
                 self.last_config = self.get_config()
-                return "GAME", {
-                    "players": self.name_input.get_names(),
-                    "mode": self.mode_selector.get_value(),
-                    "volume": self.volume_slider.value
-                }
+                return "GAME", self.last_config
             elif self.rect_back.collidepoint(event.pos):
                 return "START",None
         return None, None
 
+
+    // Cấu hình của ván chơi
     def get_config(self):
         return {
             "players": self.name_input.get_names(),
             "mode": self.mode_selector.get_value(),
+            "rule": self.rule_selector.get_value(),
             "volume": self.volume_slider.value
         }
 
@@ -290,7 +300,12 @@ class SettingsScreen:
         surface.blit(lbl_mode, (self.label_x, self.mode_selector.rects[0].centery - lbl_mode.get_height() // 2))
         self.mode_selector.draw(surface)
 
-        # 3. Âm lượng
+        # 3. Luật chơi
+        lbl_rule = self.label_font.render("Luật chơi",True,(50,50,50))
+        surface.blit(lbl_rule,(self.label_x,self.rule_selector.rects[0].centery-lbl_rule.get_height()//2))
+        self.rule_selector.draw(surface)
+
+        # 4. Âm lượng
         lbl_vol = self.label_font.render("Âm lượng", True, (50, 50, 50))
         surface.blit(lbl_vol, (self.label_x, self.volume_slider.rect.centery - lbl_vol.get_height() // 2))
         self.volume_slider.draw(surface)
