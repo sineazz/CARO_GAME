@@ -36,6 +36,7 @@ class SaveGame:
                 moves.append(history_o[i // 2])
 
         volume_val = self.game.volume
+        rule_mode = self.game.rule
 
         with open(self.filename, "w", encoding="utf-8") as savegame:
             savegame.write(f"{mode}\n")
@@ -51,6 +52,7 @@ class SaveGame:
                 savegame.write(f"{x} {y}\n")
                 
             savegame.write(f"{volume_val}\n")
+            savegame.write(f"{rule_mode}\n")
 
 
 if __name__ == "__main__":

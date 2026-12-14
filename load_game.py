@@ -5,6 +5,7 @@
 # n (Tổng số bước đi)
 # [x, y] (n dòng, X đi trước 0 đi sau)
 # volume_val (giá trị volume)
+# rule_mode
 
 
 import pygame
@@ -47,12 +48,14 @@ class LoadGame:
         index_line += n
 
         volume_val = float(lines[index_line].strip())
+        rule_mode = int(lines[index_line + 1].strip())
 
         #Apply config
         config = {
             "players": [player1, player2],
             "mode": "1 Player" if mode == 1 else "2 Players",
-            "volume": volume_val
+            "volume": volume_val,
+            "rule" : rule_mode
         }
         self.game.apply_config(config)
         self.game.rounds = n + 1

@@ -49,6 +49,7 @@ class PlayScreen:
         self.active = False
 
         # Khởi tạo thông số mặc định của setting
+        self.rule = 0
         self.players = ["Player1", "Player2"]
         self.mode = "1 Player"
         self.volume = 0.5
@@ -78,9 +79,11 @@ class PlayScreen:
         else:
             self.ai_enabled = False
         self.rounds = 1
+        self.rule = config["rule"]
         self.reset()
 
     def handle_event(self, event):
+        print(self.rule)
         if event.type == pygame.QUIT:
             return "QUIT"
 
@@ -230,54 +233,67 @@ class PlayScreen:
 
     def Win(self, grid, mark):
         # Check 5 ô liên tiếp trên hàng
-        for i in range(NUM_ROW):
+        for i in range(NUM_ROW - 2):
             cur = 0
-            for j in range(NUM_COL):
+            for j in range(NUM_COL - 2):
                 if grid[i][j] == True:
                     cur += 1
                 else:
                     cur = 0
                 if cur >= 5:
-                    return "Win"
+                    if self.rule == False:
+                        return "Win"
+                    if Valid(i + 2 , j - cur + 2 , mark) or Valid(i + 2 , j + 1 + 2 , mark):
+                        return "Win"
 
         # Check 5 ô liên tiếp trên cột
-        for j in range(NUM_COL):
+        for j in range(NUM_COL - 2):
             cur = 0
-            for i in range(NUM_ROW):
+            for i in range(NUM_ROW - 2):
                 if grid[i][j] == True:
                     cur += 1
                 else:
                     cur = 0
                 if cur >= 5:
-                    return "Win"
+                    if self.rule == False:
+                        return "Win"
+                    if Valid(i - cur + 2 , j + 2 , mark) or Valid(i + 1 + 2 , j + 2 , mark):
+                        return "Win"
 
         # Check 5 ô liên tiếp trên đường chéo chính
-        for s in range(0, NUM_ROW + NUM_COL - 1):
+        for s in range(0, NUM_ROW - 2 + NUM_COL - 2 - 1):
             cur = 0
-            for i in range(NUM_ROW):
+            for i in range(NUM_ROW - 2):
                 j = s - i
-                if Inside(i, j) and grid[i][j] == True:
+                if Inside(i + 2 , j + 2) and grid[i][j] == True:
                     cur += 1
                 else:
                     cur = 0
                 if cur >= 5:
-                    return "Win"
+                    if self.rule == False:
+                        return "Win"
+                    if Valid(i - cur + 2 , j + cur + 2 , mark) or Valid(i + 1 + 2 , j - 1 + 2 , mark):
+                        return "Win"
+                    
 
         # Check 5 ô liên tiếp trên đường chéo phụ
-        for s in range(-NUM_ROW + 1, NUM_COL):
+        for s in range(-NUM_ROW + 2 + 1, NUM_COL - 2):
             cur = 0
-            for i in range(NUM_ROW):
+            for i in range(NUM_ROW - 2):
                 j = i - s
-                if Inside(i, j) and grid[i][j]:
+                if Inside(i + 2 , j + 2) and grid[i][j]:
                     cur += 1
                 else:
                     cur = 0
                 if cur >= 5:
-                    return "Win"
+                    if self.rule == False:
+                        return "Win"
+                    if Valid(i - cur + 2    , j - cur + 2 , mark) or Valid(i + 1 + 2 , j + 1 + 2 , mark):
+                        return "Win"
 
         NumCellUnMarked = 0
-        for i in range(NUM_ROW):
-            for j in range(NUM_COL):
+        for i in range(NUM_ROW - 2):
+            for j in range(NUM_COL - 2):
                 if Valid(i, j, mark):
                     NumCellUnMarked += 1
 

@@ -258,7 +258,7 @@ class SettingsScreen:
         return {
             "players": self.name_input.get_names(),
             "mode": self.mode_selector.get_value(),
-            "rule": self.rule_selector.get_value(),
+            "rule": 1 if self.rule_selector.get_value() == "Chặn 2 đầu" else 0,
             "volume": self.volume_slider.value
         }
 
