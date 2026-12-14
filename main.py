@@ -29,11 +29,11 @@ if __name__ == "__main__":
                 res = save_box.handle_event(event)
                 if res is not None:
                     action, file_name = res
-                    if action == "YES":
+                    if action == "SAVE":
                         saver = save_game.SaveGame(file_name , play_screen)
                         saver.SaveCurrentGame()
                         
-                    if action == "YES" or action == "NO":
+                    if action == "SAVE" or action == "DONT":
                         running = False
                 continue
             

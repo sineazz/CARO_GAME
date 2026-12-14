@@ -8,7 +8,7 @@ class BangSave:
         # Font chữ
         self.font_title = pygame.font.SysFont("segoe ui,arial, tahoma", 32, bold=True)
         self.font_input = pygame.font.SysFont("segoe ui,arial, tahoma", 24)
-        self.font_btn = pygame.font.SysFont("segoe ui,arial, tahoma", 26, bold=True)
+        self.font_btn = pygame.font.SysFont("segoe ui,arial, tahoma", 22, bold=True)
         
         # Lớp phủ mờ toàn màn hình
         self.overlay = pygame.Surface((screen_width, screen_height), pygame.SRCALPHA)
@@ -25,10 +25,13 @@ class BangSave:
         self.input_active = True       # Mặc định cho phép gõ luôn khi mở bảng
         self.max_length = 20           # Giới hạn số ký tự tối đa
         
-        # Tọa độ 2 nút Yes / No (đẩy xuống dưới)
-        btn_w, btn_h = 130, 50
-        self.yes_btn = pygame.Rect(self.box_rect.left + 60, self.box_rect.bottom - 75, btn_w, btn_h)
-        self.no_btn = pygame.Rect(self.box_rect.right - 60 - btn_w, self.box_rect.bottom - 75, btn_w, btn_h)
+        btn_w, btn_h, gap = 120, 48, 20
+        btn_y = self.box_rect.bottom - 75
+        start_x = self.box_rect.left + 40
+
+        self.save_btn = pygame.Rect(start_x, btn_y, btn_w, btn_h)
+        self.dont_btn = pygame.Rect(start_x + btn_w + gap, btn_y, btn_w, btn_h)
+        self.cancel_btn = pygame.Rect(start_x + (btn_w + gap) * 2, btn_y, btn_w, btn_h)
 
     def handle_event(self, event):
         if not self.is_active:
@@ -41,21 +44,26 @@ class BangSave:
             else:
                 self.input_active = False
 
-            # Kiểm tra click nút Yes / No
-            if self.yes_btn.collidepoint(event.pos):
+            # Kiểm tra click 3 nút Save / Don't / Cancel
+            if self.save_btn.collidepoint(event.pos):
                 final_name = self.file_name.strip() or "save_1" # Tránh trường hợp để trống
-                return ("YES", final_name)
-            elif self.no_btn.collidepoint(event.pos):
                 self.is_active = False
-                return ("NO", None)
+                return ("SAVE", final_name)
+            elif self.dont_btn.collidepoint(event.pos):
+                self.is_active = False
+                return ("DONT", None)
+            elif self.cancel_btn.collidepoint(event.pos):
+                self.is_active = False
+                return ("CANCEL", None)
+
                 
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_RETURN:
                 final_name = self.file_name.strip() or "save_1"
-                return ("YES", final_name)
+                return ("SAVE", final_name)
             elif event.key == pygame.K_ESCAPE:
                 self.is_active = False
-                return ("NO", None)
+                return ("CANCEL", None)
                 
             # Xử lý gõ phím khi đang chọn ô nhập tên
             elif self.input_active:
@@ -108,15 +116,30 @@ class BangSave:
                 2
             )
         
-        # 5. Vẽ nút "Yes" và "No"
+        # 5. Vẽ 3 nút "Save", "Don't", "Cancel"
         mouse_pos = pygame.mouse.get_pos()
+        buttons = [
+            (self.save_btn, "Save", (46, 204, 113), (39, 174, 96)),      # Xanh lá
+            (self.dont_btn, "Don't", (220, 60, 60), (190, 40, 40)),       # Đỏ
+            (self.cancel_btn, "Cancel", (130, 130, 130), (100, 100, 100)) # Xám
+        ]
+
+        for rect, label, hover_color, normal_color in buttons:
+            color = hover_color if rect.collidepoint(mouse_pos) else normal_color
+            pygame.draw.rect(screen, color, rect, border_radius=8)
+            txt = self.font_btn.render(label, True, (255, 255, 255))
+            screen.blit(txt, txt.get_rect(center=rect.center))
+
+
+        # # 5. Vẽ nút "Yes" và "No"
+        # mouse_pos = pygame.mouse.get_pos()
         
-        yes_color = (220, 60, 60) if self.yes_btn.collidepoint(mouse_pos) else (190, 40, 40)
-        pygame.draw.rect(screen, yes_color, self.yes_btn, border_radius=8)
-        yes_text = self.font_btn.render("Yes", True, (255, 255, 255))
-        screen.blit(yes_text, yes_text.get_rect(center=self.yes_btn.center))
+        # yes_color = (220, 60, 60) if self.yes_btn.collidepoint(mouse_pos) else (190, 40, 40)
+        # pygame.draw.rect(screen, yes_color, self.yes_btn, border_radius=8)
+        # yes_text = self.font_btn.render("Yes", True, (255, 255, 255))
+        # screen.blit(yes_text, yes_text.get_rect(center=self.yes_btn.center))
         
-        no_color = (120, 120, 120) if self.no_btn.collidepoint(mouse_pos) else (90, 90, 90)
-        pygame.draw.rect(screen, no_color, self.no_btn, border_radius=8)
-        no_text = self.font_btn.render("No", True, (255, 255, 255))
-        screen.blit(no_text, no_text.get_rect(center=self.no_btn.center))
+        # no_color = (120, 120, 120) if self.no_btn.collidepoint(mouse_pos) else (90, 90, 90)
+        # pygame.draw.rect(screen, no_color, self.no_btn, border_radius=8)
+        # no_text = self.font_btn.render("No", True, (255, 255, 255))
+        # screen.blit(no_text, no_text.get_rect(center=self.no_btn.center))
