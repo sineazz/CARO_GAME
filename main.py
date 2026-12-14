@@ -71,6 +71,14 @@ if __name__ == "__main__":
                 elif option == "Space":
                     play_screen.player = 0
                     play_screen.rounds = 1
+                elif option == "BACK":
+                    if play_screen.history[play_screen.player ^ 1]:
+                        [x , y] = play_screen.history[play_screen.player ^ 1].pop()
+                        play_screen.mark[play_screen.player ^ 1][x][y] = 0
+                        play_screen.player ^= 1
+                        play_screen.rounds -= 1
+                        
+                
 
         if next_state == "GAME":
             play_screen.active = True

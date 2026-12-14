@@ -13,6 +13,7 @@ RED = (255, 0, 0)
 BLUE = (0, 0, 255)
 BORDER_COLOR = (175, 95, 115)
 SHADOW_COLOR = (220, 155, 170)
+BTN_HOVER = (250, 232, 236)  # Màu khi di chuột vào nút Back
 
 # Kích thước
 NUM_ROW = 22  # số lượng hàng trong bảng
@@ -41,6 +42,10 @@ class PlayScreen:
         self.fontRounds = pygame.font.SysFont(VIETNAMESE_FONTS, 44, bold=True)
         self.fontPlayerName = pygame.font.SysFont(VIETNAMESE_FONTS, 24, bold=True)
         self.fontTurnStatus = pygame.font.SysFont(VIETNAMESE_FONTS, 15, italic=True)
+        self.fontBackBtn = pygame.font.SysFont(VIETNAMESE_FONTS, 18, bold=True)
+
+        # Khung hình chữ nhật của nút Back (Góc trên bên trái, nằm gọn phía trên bàn cờ)
+        self.back_rect = pygame.Rect(20, 12, 95, 36)
 
         BASE_DIR = os.path.dirname(os.path.abspath(__file__))
         self.Xicon = pygame.image.load(os.path.join(BASE_DIR, "image", "caroX.png")).convert_alpha()
@@ -83,9 +88,13 @@ class PlayScreen:
         self.reset()
 
     def handle_event(self, event):
-        print(self.rule)
         if event.type == pygame.QUIT:
             return "QUIT"
+
+        # Kiểm tra click nút Back (hoạt động cả khi đang chơi lẫn lúc Game Over)
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == pygame.BUTTON_LEFT:
+            if self.back_rect.collidepoint(event.pos):
+                return "BACK"
 
         if self.ai_enabled == False or self.player == 0:
             [x, y] = pygame.mouse.get_pos()
@@ -104,11 +113,11 @@ class PlayScreen:
                     [x, y] = event.pos
                     x = x // NUM_COL_CELL
                     y = y // NUM_ROW_CELL
-                    if Valid(x , y , self.mark):
+                    if Valid(x, y, self.mark):
                         self.mark[self.player][x - 2][y - 2] = True
                         self.history[self.player].append([x - 2, y - 2])
                         if self.ai_enabled == True:
-                            self.ai.apply_Human_move(x - 2 , y - 2)
+                            self.ai.apply_Human_move(x - 2, y - 2)
                         # sau khi đi nước tọa độ điểm đi nước tiếp theo sẽ được hủy
                         self.pos[0] = -1
                         self.pos[1] = -1
@@ -134,6 +143,24 @@ class PlayScreen:
 
     def update(self):
         pass
+
+    def draw_back_button(self, screen):
+        mouse_pos = pygame.mouse.get_pos()
+        is_hovered = self.back_rect.collidepoint(mouse_pos)
+        bg_color = BTN_HOVER if is_hovered else BOARD
+
+        # Đổ bóng nhẹ
+        shadow_rect = self.back_rect.move(0, 3)
+        pygame.draw.rect(screen, SHADOW_COLOR, shadow_rect, border_radius=10)
+
+        # Nền và viền nút
+        pygame.draw.rect(screen, bg_color, self.back_rect, border_radius=10)
+        pygame.draw.rect(screen, BORDER_COLOR, self.back_rect, width=2, border_radius=10)
+
+        # Vẽ chữ "< Back" căn giữa
+        text_surf = self.fontBackBtn.render("< Back", True, BORDER_COLOR)
+        text_rect = text_surf.get_rect(center=self.back_rect.center)
+        screen.blit(text_surf, text_rect)
 
     def draw_round_card(self, screen):
         card_rect = pygame.Rect(850, 60, 240, 105)
@@ -173,36 +200,31 @@ class PlayScreen:
             is_turn = (self.player == i)
 
             if is_turn:
-                # Thẻ của người ĐANG tới lượt: nền sáng, chữ đậm
                 bg_color = BOARD
                 name_color = BLACK
             else:
-                # Thẻ của người ĐANG chờ: nền dịu hơn, chữ mờ
                 bg_color = (245, 225, 230)
                 name_color = (140, 120, 130)
 
-            # Vẽ nền thẻ (không viền)
             pygame.draw.rect(screen, bg_color, card_rect, border_radius=16)
 
-            # Phóng to nhẹ icon X/O lên 42x42 cho cân đối trong thẻ
             big_icon = pygame.transform.smoothscale(icons[i], (42, 42))
             screen.blit(big_icon, (card_rect.x + 22, card_rect.centery - 21))
 
-            # Vẽ tên người chơi căn giữa theo chiều dọc
             name_surf = self.fontPlayerName.render(self.players[i], True, name_color)
             name_rect = name_surf.get_rect(midleft=(card_rect.x + 80, card_rect.centery))
             screen.blit(name_surf, name_rect)
 
-        # Dòng nhắc phím thao tác ngay dưới 2 thẻ
-        # hint_surf = self.fontPressSpace.render("Click chọn ô -> Bấm phím X / O để đánh", True, BORDER_COLOR)
-        # screen.blit(hint_surf, hint_surf.get_rect(center=(970, 430)))
-    
     def draw(self, screen):
         screen.fill(BACKGROUND)
 
-        # Vẽ thẻ hiển thị Round
+        # Vẽ nút Back ở góc trên trái
+        self.draw_back_button(screen)
+
+        # Vẽ thẻ hiển thị Round & Turn
         self.draw_round_card(screen)
         self.draw_turn_cards(screen)
+
         # Vẽ bảng (mỗi ô 30x30 pixel -> bảng 20x20 ô)
         pygame.draw.rect(screen, BOARD, (60, 60, 600, 600))
 
@@ -243,7 +265,7 @@ class PlayScreen:
                 if cur >= 5:
                     if self.rule == False:
                         return "Win"
-                    if Valid(i + 2 , j - cur + 2 , mark) or Valid(i + 2 , j + 1 + 2 , mark):
+                    if Valid(i + 2, j - cur + 2, mark) or Valid(i + 2, j + 1 + 2, mark):
                         return "Win"
 
         # Check 5 ô liên tiếp trên cột
@@ -257,7 +279,7 @@ class PlayScreen:
                 if cur >= 5:
                     if self.rule == False:
                         return "Win"
-                    if Valid(i - cur + 2 , j + 2 , mark) or Valid(i + 1 + 2 , j + 2 , mark):
+                    if Valid(i - cur + 2, j + 2, mark) or Valid(i + 1 + 2, j + 2, mark):
                         return "Win"
 
         # Check 5 ô liên tiếp trên đường chéo chính
@@ -265,30 +287,29 @@ class PlayScreen:
             cur = 0
             for i in range(NUM_ROW - 2):
                 j = s - i
-                if Inside(i + 2 , j + 2) and grid[i][j] == True:
+                if Inside(i + 2, j + 2) and grid[i][j] == True:
                     cur += 1
                 else:
                     cur = 0
                 if cur >= 5:
                     if self.rule == False:
                         return "Win"
-                    if Valid(i - cur + 2 , j + cur + 2 , mark) or Valid(i + 1 + 2 , j - 1 + 2 , mark):
+                    if Valid(i - cur + 2, j + cur + 2, mark) or Valid(i + 1 + 2, j - 1 + 2, mark):
                         return "Win"
-                    
 
         # Check 5 ô liên tiếp trên đường chéo phụ
         for s in range(-NUM_ROW + 2 + 1, NUM_COL - 2):
             cur = 0
             for i in range(NUM_ROW - 2):
                 j = i - s
-                if Inside(i + 2 , j + 2) and grid[i][j]:
+                if Inside(i + 2, j + 2) and grid[i][j]:
                     cur += 1
                 else:
                     cur = 0
                 if cur >= 5:
                     if self.rule == False:
                         return "Win"
-                    if Valid(i - cur + 2    , j - cur + 2 , mark) or Valid(i + 1 + 2 , j + 1 + 2 , mark):
+                    if Valid(i - cur + 2, j - cur + 2, mark) or Valid(i + 1 + 2, j + 1 + 2, mark):
                         return "Win"
 
         NumCellUnMarked = 0
@@ -351,9 +372,12 @@ if __name__ == "__main__":
             option = playscreen.handle_event(event)
             if option == "QUIT":
                 running = False
+            elif option == "BACK":
+                # Khi ghép với file main quản lý nhiều màn hình, bạn dùng tín hiệu "BACK" này để chuyển về Menu/Setting
+                print("Back button clicked!")
+                playscreen.reset()
             elif option == "XO":
                 playscreen.player ^= 1
-                print(1)
             elif option == "Space":
                 playscreen.player = 0
 
