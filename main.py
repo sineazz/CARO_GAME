@@ -72,6 +72,7 @@ if __name__ == "__main__":
                     play_screen.player = 0
                     play_screen.rounds = 1
                 elif option == "BACK":
+                    play_screen.pausing = False
                     if play_screen.ai_enabled == False and play_screen.history[play_screen.player ^ 1]:
                         [x , y] = play_screen.history[play_screen.player ^ 1].pop()
                         play_screen.mark[play_screen.player ^ 1][x][y] = 0
@@ -87,6 +88,8 @@ if __name__ == "__main__":
                             play_screen.mark[play_screen.player ^ 1][x][y] = 0
                             play_screen.player ^= 1
                             play_screen.rounds -= 1
+                elif option == "Quit":
+                    popup_thoat.is_active = True
                         
                 
 
@@ -101,12 +104,8 @@ if __name__ == "__main__":
         elif next_state == "SETTING":
             setting_screen.draw(screen)
         elif next_state == "GAME":
-            Winner = play_screen.WhoIsWinner()
-            if Winner != "ToBeContinue":
-                play_screen.pausing = True
-                play_screen.GameOver(screen, Winner)
-            else:
-                play_screen.draw(screen)
+            play_screen.draw(screen)
+
         popup_thoat.draw(screen)
         save_box.draw(screen)
         pygame.display.flip()

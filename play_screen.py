@@ -141,6 +141,13 @@ class PlayScreen:
                     self.reset()
                     return "Space"
 
+        if self.pausing and event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.replay_rect.collidepoint(event.pos):
+                self.reset()
+                return "Space"
+            if self.quit_rect.collidepoint(event.pos):
+                return "Quit"
+
     def update(self):
         pass
 
@@ -215,6 +222,7 @@ class PlayScreen:
             name_rect = name_surf.get_rect(midleft=(card_rect.x + 80, card_rect.centery))
             screen.blit(name_surf, name_rect)
 
+
     def draw(self, screen):
         screen.fill(BACKGROUND)
 
@@ -253,7 +261,14 @@ class PlayScreen:
                 ((self.pos[0] + 2) * NUM_COL_CELL + 1, (self.pos[1] + 2) * NUM_ROW_CELL + 1, 29, 29),
             )
 
+        # Xem ai là người thắng
+        winner, first, last = self.WhoIsWinner()
+        if winner != "ToBeContinue":
+            self.pausing = True
+            self.GameOver(screen, winner, first, last)
+
     def Win(self, grid, mark):
+
         # Check 5 ô liên tiếp trên hàng
         for i in range(NUM_ROW - 2):
             cur = 0
@@ -264,9 +279,9 @@ class PlayScreen:
                     cur = 0
                 if cur >= 5:
                     if self.rule == False:
-                        return "Win"
+                        return "Win", (i, j - 4), (i, j)
                     if Valid(i + 2, j - cur + 2, mark) or Valid(i + 2, j + 1 + 2, mark):
-                        return "Win"
+                        return "Win", (i, j - 4), (i, j)
 
         # Check 5 ô liên tiếp trên cột
         for j in range(NUM_COL - 2):
@@ -278,9 +293,9 @@ class PlayScreen:
                     cur = 0
                 if cur >= 5:
                     if self.rule == False:
-                        return "Win"
+                        return "Win", (i - 4, j), (i, j)
                     if Valid(i - cur + 2, j + 2, mark) or Valid(i + 1 + 2, j + 2, mark):
-                        return "Win"
+                        return "Win", (i - 4, j), (i, j)
 
         # Check 5 ô liên tiếp trên đường chéo chính
         for s in range(0, NUM_ROW - 2 + NUM_COL - 2 - 1):
@@ -293,9 +308,9 @@ class PlayScreen:
                     cur = 0
                 if cur >= 5:
                     if self.rule == False:
-                        return "Win"
+                        return "Win", (i - 4, j + 4), (i, j)
                     if Valid(i - cur + 2, j + cur + 2, mark) or Valid(i + 1 + 2, j - 1 + 2, mark):
-                        return "Win"
+                        return "Win", (i - 4, j + 4), (i, j)
 
         # Check 5 ô liên tiếp trên đường chéo phụ
         for s in range(-NUM_ROW + 2 + 1, NUM_COL - 2):
@@ -308,9 +323,9 @@ class PlayScreen:
                     cur = 0
                 if cur >= 5:
                     if self.rule == False:
-                        return "Win"
+                        return "Win", (i - 4, j - 4), (i, j)
                     if Valid(i - cur + 2, j - cur + 2, mark) or Valid(i + 1 + 2, j + 1 + 2, mark):
-                        return "Win"
+                        return "Win", (i - 4, j - 4), (i, j)
 
         NumCellUnMarked = 0
         for i in range(NUM_ROW - 2):
@@ -319,36 +334,85 @@ class PlayScreen:
                     NumCellUnMarked += 1
 
         if NumCellUnMarked == 0:
-            return "Draw"
+            return "Draw", None, None
 
-        return "ToBeContinue"
+        return "ToBeContinue", None, None
 
     def WhoIsWinner(self):
-        RedIsWinner = self.Win(self.mark[0], self.mark)
-        BlueIsWinner = self.Win(self.mark[1], self.mark)
+        RedIsWinner, red_first, red_last = self.Win(self.mark[0], self.mark)
+        BlueIsWinner, blue_first, blue_last = self.Win(self.mark[1], self.mark)
         if RedIsWinner == "Win":
-            return "Red"
+            return "Red", red_first, red_last
 
         if BlueIsWinner == "Win":
-            return "Blue"
+            return "Blue", blue_first, blue_last
 
         if RedIsWinner == "Draw" and BlueIsWinner == "Draw":
-            return "Draw"
+            return "Draw", None, None
 
-        return "ToBeContinue"
+        return "ToBeContinue", None, None
 
-    def GameOver(self, screen, Winner):
-        screen.fill(BLACK)
-        GameOverText = self.fontGameOver.render("Game Over!", True, WHITE)
-        PressSpace = self.fontPressSpace.render("Press Space to Continue", True, WHITE)
-        DrawText = self.fontDraw.render("Draw", True, WHITE)
-        RedBlueText = self.fontRedBlue.render(Winner, True, Winner)
-        screen.blit(GameOverText, (495, 250, 200, 60))
-        if Winner == "Draw":
-            screen.blit(DrawText, (595, 330, 200, 60))
+    def GameOver(self, screen, Winner, first, last):
+
+        # Highlight 2 ô đầu cuối
+        for cell in (first, last):
+            if cell is not None:
+                x, y = cell
+                rect = pygame.Rect(
+                    (x + 2) * NUM_COL_CELL,
+                    (y + 2) * NUM_ROW_CELL,
+                    NUM_COL_CELL,
+                    NUM_ROW_CELL,
+                )
+                pygame.draw.rect(screen, (255, 215, 0), rect, 3)
+
+        # Vẽ Line xuyên qua 5 con
+        if first is not None and last is not None:
+            x1, y1 = first
+            x2, y2 = last
+
+            # Tọa độ center
+            start = (
+                (x1 + 2) * NUM_COL_CELL + NUM_COL_CELL // 2,
+                (y1 + 2) * NUM_ROW_CELL + NUM_ROW_CELL // 2,
+            )
+
+            end = (
+                (x2 + 2) * NUM_COL_CELL + NUM_COL_CELL // 2,
+                (y2 + 2) * NUM_ROW_CELL + NUM_ROW_CELL // 2,
+            )
+
+            pygame.draw.line(screen, (255, 215, 0), start, end, 4)
+
+
+        # Vẽ winner
+        if Winner == "Red":
+            text = f"{self.players[0]} thắng!"
+        elif Winner == "Blue":
+            text = f"{self.players[1]} thắng!"
         else:
-            screen.blit(RedBlueText, (595, 330, 200, 60))
-        screen.blit(PressSpace, (530, 400, 200, 60))
+            text = "Hòa!"
+
+        label = self.fontPlayerName.render(text, True, BORDER_COLOR)
+        screen.blit(label, label.get_rect(center = (970, 470)))
+
+        # Vẽ 2 nút quit, replay
+
+        mouse_pos = pygame.mouse.get_pos()
+        self.quit_rect = pygame.Rect(810, 570, 150, 55)
+        self.replay_rect = pygame.Rect(990, 570, 170, 55)
+
+        buttons = [
+            (self.quit_rect, "Quit", (190, 50, 65), (220, 70, 80)),
+            (self.replay_rect, "Replay", (45, 145, 95), (60, 170, 110)),
+        ]
+
+        for rect, label, normal_color, hover_color in buttons:
+            color = hover_color if rect.collidepoint(mouse_pos) else normal_color
+            pygame.draw.rect(screen, color, rect, border_radius = 8)
+
+            text = self.fontBackBtn.render(label, True, WHITE)
+            screen.blit(text, text.get_rect(center = rect.center))
 
 
 if __name__ == "__main__":
