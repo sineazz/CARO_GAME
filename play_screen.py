@@ -400,10 +400,10 @@ class PlayScreen:
 
         mouse_pos = pygame.mouse.get_pos()
         self.quit_rect = pygame.Rect(810, 570, 150, 55)
-        self.replay_rect = pygame.Rect(990, 570, 170, 55)
+        self.replay_rect = pygame.Rect((990 + 810) // 2, 570, 170, 55)
 
         buttons = [
-            (self.quit_rect, "Quit", (190, 50, 65), (220, 70, 80)),
+            # (self.quit_rect, "Quit", (190, 50, 65), (220, 70, 80)),
             (self.replay_rect, "Replay", (45, 145, 95), (60, 170, 110)),
         ]
 

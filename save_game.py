@@ -53,6 +53,7 @@ class SaveGame:
                 
             savegame.write(f"{volume_val}\n")
             savegame.write(f"{rule_mode}\n")
+        
 
 
 if __name__ == "__main__":
