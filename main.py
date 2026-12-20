@@ -67,7 +67,10 @@ if __name__ == "__main__":
                 option = play_screen.handle_event(event)
                 if option == "XO":
                     play_screen.player ^= 1
-                    play_screen.rounds += (play_screen.player == 0)
+                    if play_screen.ai_enabled == True:
+                        play_screen.rounds += 2
+                    else:
+                        play_screen.rounds += 1 
                 elif option == "Space":
                     play_screen.player = 0
                     play_screen.rounds = 1
