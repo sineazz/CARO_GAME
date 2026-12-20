@@ -98,6 +98,8 @@ class PlayScreen:
             # sau khi đi nước tọa độ điểm đi nước tiếp theo sẽ được hủy
             self.pos[0] = -1
             self.pos[1] = -1
+        self.player ^= 1
+        self.rounds += 1
         self.ai_thinking = False
 
     def handle_event(self, event):
@@ -143,7 +145,9 @@ class PlayScreen:
                             if winner == "ToBeContinue":
                                 self.ai_thinking = True
                                 self.player ^= 1
-                                threading.Thread(target=self.ai_running, daemon=True).start();
+                                self.rounds += 1
+                                threading.Thread(target=self.ai_running, daemon=True).start()
+
                         return "XO"
 
         if self.pausing:
@@ -172,6 +176,8 @@ class PlayScreen:
             self.rounds -= 1
         elif self.ai_enabled == True and self.player == 0:
             if self.history[self.player ^ 1]:
+                self.ai.undo()
+                self.ai.undo()
                 [x , y] = self.history[self.player ^ 1].pop()
                 self.mark[self.player ^ 1][x][y] = 0
                 self.player ^= 1

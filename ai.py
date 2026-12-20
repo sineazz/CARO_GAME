@@ -254,7 +254,6 @@ class GomokuAI:
     def _apply_move(self, x, y, player):
         self.place(x, y, player)
         self.stones += 1
-        self.stack.clear()
 
     def apply_Human_move(self, x, y):
         self._apply_move(x, y, HUMAN)
