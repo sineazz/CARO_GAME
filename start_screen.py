@@ -1,6 +1,6 @@
 import pygame
 import sys
-
+import audio
 class StartScreen:
     def __init__(self):
         # Khởi tạo phông chữ và tài nguyên giao diện màn hình Start
@@ -14,9 +14,15 @@ class StartScreen:
     # Kiểm tra xem con trỏ chuột click vào ô continue hay play hay quit
     def handle_event(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            if (self.play_rect.collidepoint(event.pos)): return "SETTING"
-            if (self.quit_rect.collidepoint(event.pos)): return "QUIT"
-            if (self.continue_rect.collidepoint(event.pos)): return "HISTORY"
+            if (self.play_rect.collidepoint(event.pos)): 
+                audio.UI_game("click")
+                return "SETTING"
+            if (self.quit_rect.collidepoint(event.pos)): 
+                audio.UI_game("click")
+                return "QUIT"
+            if (self.continue_rect.collidepoint(event.pos)): 
+                audio.UI_game("click")
+                return "HISTORY"
         return "START"
     
 

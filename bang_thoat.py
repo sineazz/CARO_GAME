@@ -1,5 +1,6 @@
 import pygame
 import save_game
+import audio
 
 class BangThoat:
     def __init__(self, screen_width=1280, screen_height=720):
@@ -28,16 +29,24 @@ class BangThoat:
             
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.yes_btn.collidepoint(event.pos):
+                audio.UI_game("click")
+                pygame.time.delay(150)
                 return "YES"
             elif self.no_btn.collidepoint(event.pos):
+                audio.UI_game("click")
+                pygame.time.delay(150)
                 self.is_active = False
                 return "NO"
                 
         # Hỗ trợ bấm phím tắt Enter (Có) hoặc ESC (Không)
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_RETURN:
+                audio.UI_game("click")
+                pygame.time.delay(150)
                 return "YES"
             elif event.key == pygame.K_ESCAPE:
+                audio.UI_game("click")
+                pygame.time.delay(150)
                 self.is_active = False
                 return "NO"
                 

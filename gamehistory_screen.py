@@ -1,6 +1,7 @@
 import os   
 import sys   
 import pygame 
+import audio
 
 WIDTH, HEIGHT = 1280, 720    
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -52,6 +53,7 @@ class FileListView:
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and self.rect.collidepoint(event.pos):
             idx = (event.pos[1] - self.rect.y + self.scroll_offset) // self.item_height  # Tính chỉ số dòng được click
             if 0 <= idx < len(self.files):  # Nếu click trúng một dòng file hợp lệ
+                audio.UI_game("click")
                 self.selected_index = idx   # Lưu lại chỉ số dòng đang chọn
 
     def draw(self, surface):  # Hàm vẽ khung danh sách và các tên file lên màn hình
@@ -108,9 +110,11 @@ class GameHistory:
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:  
             if self.continue_btn.collidepoint(event.pos):  
                 chosen = self.file_list.get_selected_path() 
-                if chosen:                                 
+                if chosen:  
+                    audio.UI_game("click")                               
                     return ("GAME", chosen)               
-            elif self.back_btn.collidepoint(event.pos):    
+            elif self.back_btn.collidepoint(event.pos):  
+                audio.UI_game("click")  
                 return ("START", None)        
 
         return ("HISTORY", None)  

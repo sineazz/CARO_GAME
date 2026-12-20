@@ -1,5 +1,6 @@
 import pygame
 import sys
+import audio
 
 # =======================================================
 # 1. COMPONENT: CHỌN CHẾ ĐỘ CHƠI (OPTION SELECTOR)
@@ -19,6 +20,7 @@ class OptionSelector:
             for i, rect in enumerate(self.rects):
                 if rect.collidepoint(event.pos) and self.selected_index != i:
                     self.selected_index = i
+                    audio.UI_game("click")
                     return True  # Báo hiệu có thay đổi chế độ
         return False
 
@@ -151,16 +153,22 @@ class Slider:
             if handle_rect.collidepoint(event.pos) or self.rect.collidepoint(event.pos):
                 self.is_dragging = True
                 self._update_val(event.pos[0])
+                self.update_audio(event.pos[0])
 
         elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
             self.is_dragging = False
 
         elif event.type == pygame.MOUSEMOTION and self.is_dragging:
             self._update_val(event.pos[0])
+            self.update_audio(event.pos[0])
 
     def _update_val(self, mouse_x):
         self.handle_x = max(self.rect.left, min(mouse_x, self.rect.right))
         self.value = (self.handle_x - self.rect.left) / self.rect.width
+
+    def update_audio(self, mouse_x):
+        self._update_val(mouse_x)
+        audio.set_volume(self.value)
 
     def draw(self, surface):
         pygame.draw.rect(surface, (200, 200, 200), self.rect, border_radius=6)
@@ -247,8 +255,10 @@ class SettingsScreen:
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.rect_play.collidepoint(event.pos):
                 self.last_config = self.get_config()
+                audio.UI_game("click")
                 return "GAME", self.last_config
             elif self.rect_back.collidepoint(event.pos):
+                audio.UI_game("click")
                 return "START",None
         return None, None
 

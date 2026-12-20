@@ -1,5 +1,6 @@
 import pygame
 import sys
+import audio
 class BangPause:
     def __init__(self, width = 1280, height = 720):
         self.is_active = False
@@ -29,13 +30,17 @@ class BangPause:
             return None
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.resume_btn.collidepoint(event.pos):
+                audio.UI_game("click")
                 return "RESUME"
             elif self.restart_btn.collidepoint(event.pos):
+                audio.UI_game("click")
                 return "RESTART"
             elif self.exit_btn.collidepoint(event.pos):
+                audio.UI_game("click")
                 return "EXIT"
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             self.is_active = False
+            audio.UI_game("click")
             return "RESUME"
         return None
 

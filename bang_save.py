@@ -1,5 +1,6 @@
 import pygame
 import save_game
+import audio
 
 class BangSave:
     def __init__(self, screen_width=1280, screen_height=720):
@@ -46,22 +47,27 @@ class BangSave:
 
             # Kiểm tra click 3 nút Save / Don't / Cancel
             if self.save_btn.collidepoint(event.pos):
+                audio.UI_game("click")
                 final_name = self.file_name.strip() or "save_1" # Tránh trường hợp để trống
                 self.is_active = False
                 return ("SAVE", final_name)
             elif self.dont_btn.collidepoint(event.pos):
+                audio.UI_game("click")
                 self.is_active = False
                 return ("DONT", None)
             elif self.cancel_btn.collidepoint(event.pos):
+                audio.UI_game("click")
                 self.is_active = False
                 return ("CANCEL", None)
 
                 
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_RETURN:
+                audio.UI_game("click")
                 final_name = self.file_name.strip() or "save_1"
                 return ("SAVE", final_name)
             elif event.key == pygame.K_ESCAPE:
+                audio.UI_game("click")
                 self.is_active = False
                 return ("CANCEL", None)
                 

@@ -3,6 +3,7 @@ from ai import GomokuAI
 import sys
 import os
 import threading
+import audio
 
 # Màu
 BACKGROUND = (255, 194, 203)
@@ -77,6 +78,7 @@ class PlayScreen:
     def reset(self):
         self.pausing = False
         self.ai_thinking = False
+        self.end_sound_player = False
         self.player = 0
         self.rounds = 1
         self.history = [[], []]
@@ -105,6 +107,7 @@ class PlayScreen:
             self.mark[1][x][y] = True
             self.history[1].append([x, y])
             self.ai.apply_AI_move(x, y)
+            audio.Gameplay("draw")
             # sau khi đi nước tọa độ điểm đi nước tiếp theo sẽ được hủy
             self.pos[0] = -1
             self.pos[1] = -1
@@ -119,8 +122,10 @@ class PlayScreen:
         # Kiểm tra click nút Back (hoạt động cả khi đang chơi lẫn lúc Game Over)
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == pygame.BUTTON_LEFT:
             if self.back_rect.collidepoint(event.pos):
+                audio.UI_game("click")
                 return "BACK"
             if self.pause_rect.collidepoint(event.pos):
+                audio.UI_game("click")
                 return "PAUSE"
 
         if self.ai_enabled == False or self.player == 0:
@@ -144,6 +149,7 @@ class PlayScreen:
                     x = x // NUM_COL_CELL
                     y = y // NUM_ROW_CELL
                     if Valid(x, y, self.mark):
+                        audio.Gameplay("draw")
                         self.mark[self.player][x - 2][y - 2] = True
                         self.history[self.player].append([x - 2, y - 2])
                         if self.ai_enabled == True:
@@ -154,7 +160,7 @@ class PlayScreen:
 
                         if self.ai_enabled == True:
                             winner, _, _ = self.WhoIsWinner()
-                            if winner == "ToBeContinue":
+                            if winner == "ToBeContinue": 
                                 self.ai_thinking = True
                                 self.player ^= 1
                                 self.rounds += 1
@@ -167,13 +173,16 @@ class PlayScreen:
                 if event.key == pygame.K_SPACE:
                     self.rounds += 1
                     self.reset()
+                    audio.UI_game("click")
                     return "Space"
 
         if self.pausing and event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.replay_rect.collidepoint(event.pos):
                 self.reset()
+                audio.UI_game("click")
                 return "Space"
             if self.quit_rect.collidepoint(event.pos):
+                audio.UI_game("click")
                 return "Quit"
 
     def update(self):
@@ -333,6 +342,9 @@ class PlayScreen:
         # Xem ai là người thắng
         winner, first, last = self.WhoIsWinner()
         if winner != "ToBeContinue":
+            if not self.end_sound_player:
+                audio.Gameplay("end")
+                self.end_sound_player = True
             self.pausing = True
             self.GameOver(screen, winner, first, last)
 
