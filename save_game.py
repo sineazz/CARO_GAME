@@ -10,11 +10,15 @@ import pygame
 import play_screen
 import sys, os
 
-class SaveGame:
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+TARGET_FOLDER = os.path.join(BASE_DIR, "savegame")
+
+class SaveGame:
     def __init__(self, filename, game):
         filename += ".bin"
-        self.filename = os.path.join("savegame" , filename)
+        self.filename = os.path.join(TARGET_FOLDER, filename)
+        print(filename)
         self.game = game
 
     def SaveCurrentGame(self):

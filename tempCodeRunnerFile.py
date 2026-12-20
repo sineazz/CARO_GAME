@@ -1,1 +1,2 @@
-play_screen
+
+                    Pause.is_active = True
