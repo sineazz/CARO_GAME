@@ -76,7 +76,9 @@ class PlayScreen:
     # Reset thông số mặc định của game màn hình 3
     def reset(self):
         self.pausing = False
+        self.ai_thinking = False
         self.player = 0
+        self.rounds = 1
         self.history = [[], []]
         self.mark = [
             [[False for j in range(NUM_COL)] for i in range(NUM_ROW)],
@@ -94,7 +96,6 @@ class PlayScreen:
             self.ai_enabled = True
         else:
             self.ai_enabled = False
-        self.rounds = 1
         self.rule = config["rule"]
         self.reset()
 

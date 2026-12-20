@@ -67,7 +67,6 @@ if __name__ == "__main__":
                 elif sk == "RESTART":
                     Pause.is_active = False
                     play_screen.reset()
-                    play_screen.rounds = 1
                 elif sk == "EXIT":
                     Pause.is_active = False
                     click_out = False
