@@ -150,6 +150,24 @@ class PlayScreen:
 
     def update(self):
         pass
+    
+    def Back(self):
+        self.pausing = False
+        if self.ai_enabled == False and self.history[self.player ^ 1]:
+            [x , y] = self.history[self.player ^ 1].pop()
+            self.mark[self.player ^ 1][x][y] = 0
+            self.player ^= 1
+            self.rounds -= 1
+        elif self.ai_enabled == True and self.player == 0:
+            if self.history[self.player ^ 1]:
+                [x , y] = self.history[self.player ^ 1].pop()
+                self.mark[self.player ^ 1][x][y] = 0
+                self.player ^= 1
+                self.rounds -= 1
+                [x , y] = self.history[self.player ^ 1].pop()
+                self.mark[self.player ^ 1][x][y] = 0
+                self.player ^= 1
+                self.rounds -= 1
 
     def draw_back_button(self, screen):
         mouse_pos = pygame.mouse.get_pos()
