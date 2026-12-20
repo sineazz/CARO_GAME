@@ -24,16 +24,16 @@ class FileListView:
         self.item_height = 50             # Chiều cao mỗi dòng file (50 pixel)
         self.scroll_offset = 0            # Vị trí cuộn dọc hiện tại (ban đầu = 0)
         self.selected_index = -1          # Vị trí file đang được chọn (-1 là chưa chọn file nào)
-        self.load_files()    # Đọc danh sách file từ thư mục ngay khi khởi tạo
+        self.files = self.load_files()    # Đọc danh sách file từ thư mục ngay khi khởi tạo
 
     def load_files(self):  # Hàm lấy danh sách tên các file trong thư mục
-        # print(self.folder_path)
+        print(self.folder_path)
         if not os.path.exists(self.folder_path):  # Nếu thư mục không tồn tại
             return []                             # Trả về danh sách rỗng
         # Lọc lấy các mục là file (bỏ qua thư mục con)
         files = [f for f in os.listdir(self.folder_path) if os.path.isfile(os.path.join(self.folder_path, f))]
-        # print(files)
-        self.files = sorted(files, key=str.lower)  # Sắp xếp tên file theo thứ tự A-Z (không phân biệt hoa/thường)
+        print(files)
+        return sorted(files, key=str.lower)  # Sắp xếp tên file theo thứ tự A-Z (không phân biệt hoa/thường)
 
     def get_selected_path(self):  # Hàm lấy đường dẫn đầy đủ của file đang chọn
         if 0 <= self.selected_index < len(self.files): 

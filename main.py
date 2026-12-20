@@ -75,6 +75,7 @@ if __name__ == "__main__":
 
 
             if next_state == "START":
+                gamehistory_screen.reload();
                 next_state = start_screen.handle_event(event)
             elif next_state == "HISTORY":
                 nxt, file_chosen = gamehistory_screen.handle_event(event)
