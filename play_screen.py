@@ -2,6 +2,7 @@ import pygame
 from ai import GomokuAI
 import sys
 import os
+import threading
 
 # Màu
 BACKGROUND = (255, 194, 203)
@@ -59,6 +60,7 @@ class PlayScreen:
         self.mode = "1 Player"
         self.volume = 0.5
         self.ai_enabled = True
+        self.ai_thinking = False
         self.ai = GomokuAI(NUM_ROW - 2, NUM_COL - 2)
         self.reset()
 
@@ -87,6 +89,17 @@ class PlayScreen:
         self.rule = config["rule"]
         self.reset()
 
+    def ai_running(self):
+        [x, y] = self.ai.best_move()
+        if Valid(x + 2, y + 2, self.mark):
+            self.mark[1][x][y] = True
+            self.history[1].append([x, y])
+            self.ai.apply_AI_move(x, y)
+            # sau khi đi nước tọa độ điểm đi nước tiếp theo sẽ được hủy
+            self.pos[0] = -1
+            self.pos[1] = -1
+        self.ai_thinking = False
+
     def handle_event(self, event):
         if event.type == pygame.QUIT:
             return "QUIT"
@@ -107,6 +120,9 @@ class PlayScreen:
                 self.pos[0] = -1
                 self.pos[1] = -1
 
+        if self.ai_thinking == True:
+            return None
+
         if self.ai_enabled == False or self.player == 0:
             if self.pausing == False and event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == pygame.BUTTON_LEFT:  # người chơi 0 là X , người chơi 1 là O
@@ -121,18 +137,14 @@ class PlayScreen:
                         # sau khi đi nước tọa độ điểm đi nước tiếp theo sẽ được hủy
                         self.pos[0] = -1
                         self.pos[1] = -1
+
+                        if self.ai_enabled == True:
+                            winner, _, _ = self.WhoIsWinner()
+                            if winner == "ToBeContinue":
+                                self.ai_thinking = True
+                                self.player ^= 1
+                                threading.Thread(target=self.ai_running, daemon=True).start();
                         return "XO"
-        elif self.ai_enabled == True and self.player == 1:
-            if self.pausing == False:
-                [x, y] = self.ai.best_move()
-                if Valid(x + 2, y + 2, self.mark):
-                    self.mark[self.player][x][y] = True
-                    self.history[self.player].append([x, y])
-                    self.ai.apply_AI_move(x, y)
-                    # sau khi đi nước tọa độ điểm đi nước tiếp theo sẽ được hủy
-                    self.pos[0] = -1
-                    self.pos[1] = -1
-                    return "XO"
 
         if self.pausing:
             if event.type == pygame.KEYDOWN:

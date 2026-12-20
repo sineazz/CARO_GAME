@@ -67,12 +67,12 @@ if __name__ == "__main__":
                 option = play_screen.handle_event(event)
                 if option == "XO":
                     play_screen.player ^= 1
-                    play_screen.rounds += 1
+                    play_screen.rounds += (play_screen.player == 0)
                 elif option == "Space":
                     play_screen.player = 0
                     play_screen.rounds = 1
                 elif option == "BACK":
-                    play_screen.Back();
+                    play_screen.Back()
                 elif option == "Quit":
                     popup_thoat.is_active = True
                         
