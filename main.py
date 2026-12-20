@@ -1,6 +1,6 @@
 import pygame
 import sys
-import setting_screen,start_screen,play_screen, bang_thoat, bang_save, gamehistory_screen, load_game, save_game
+import setting_screen,start_screen,play_screen, bang_thoat, bang_save, gamehistory_screen, load_game, save_game, bang_pause
 if __name__ == "__main__":
     pygame.init()
     screen = pygame.display.set_mode((1280, 720), pygame.SCALED | pygame.RESIZABLE)
@@ -15,16 +15,22 @@ if __name__ == "__main__":
     gamehistory_screen = gamehistory_screen.GameHistory()
     popup_thoat = bang_thoat.BangThoat(1280, 720)
     save_box = bang_save.BangSave(1280 , 720)
-
+    Pause = bang_pause.BangPause()
     running = True
+
+    # Kiem tra bat hop thoai save khi an thoat ra man hinh chinh hay thoat game
+    click_out = True
+
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 if play_screen.active:
                     save_box.is_active = True
+                    click_out = True
                 else:
                     popup_thoat.is_active = True
     
+            # Cua so save game
             if save_box.is_active:
                 res = save_box.handle_event(event)
                 if res is not None:
@@ -34,14 +40,40 @@ if __name__ == "__main__":
                         saver.SaveCurrentGame()
                         
                     if action == "SAVE" or action == "DONT":
-                        running = False
+                        if click_out:
+                            running = False
+                        else:
+                            next_state = "START"
+                            click_out = True
+                    elif action == "CANCEL":
+                        # khong phai la thoat ra thi mo lai bang pause
+                        if not click_out:
+                            Pause.is_active = True
+                            click_out = True
                 continue
             
+            # Cua so thoat
             if popup_thoat.is_active:
                 ket_qua = popup_thoat.handle_event(event)
                 if ket_qua == "YES":
                     running = False  
                 continue
+
+            # Bang pause
+            if Pause.is_active:
+                sk = Pause.handle_event(event)
+                if sk == "RESUME":
+                    Pause.is_active = False
+                elif sk == "RESTART":
+                    Pause.is_active = False
+                    play_screen.reset()
+                    play_screen.rounds = 1
+                elif sk == "EXIT":
+                    Pause.is_active = False
+                    click_out = False
+                    save_box.is_active = True
+                continue
+
 
             if next_state == "START":
                 next_state = start_screen.handle_event(event)
@@ -64,6 +96,9 @@ if __name__ == "__main__":
                 popup_thoat.is_active = True
                 next_state = "START"
             elif next_state == "GAME":
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                    Pause.is_active = True
+                    continue
                 option = play_screen.handle_event(event)
                 if option == "XO":
                     if play_screen.ai_enabled == False:
@@ -76,6 +111,8 @@ if __name__ == "__main__":
                     play_screen.Back()
                 elif option == "Quit":
                     popup_thoat.is_active = True
+                elif option == "PAUSE":
+                    Pause.is_active = True
                         
                 
 
@@ -94,6 +131,7 @@ if __name__ == "__main__":
 
         popup_thoat.draw(screen)
         save_box.draw(screen)
+        Pause.draw(screen)
         pygame.display.flip()
         clock.tick(60)
 

@@ -45,8 +45,15 @@ class PlayScreen:
         self.fontTurnStatus = pygame.font.SysFont(VIETNAMESE_FONTS, 15, italic=True)
         self.fontBackBtn = pygame.font.SysFont(VIETNAMESE_FONTS, 18, bold=True)
 
-        # Khung hình chữ nhật của nút Back (Góc trên bên trái, nằm gọn phía trên bàn cờ)
-        self.back_rect = pygame.Rect(20, 12, 95, 36)
+        # # Khung hình chữ nhật của nút Back (Góc trên bên trái, nằm gọn phía trên bàn cờ)
+        # self.back_rect = pygame.Rect(20, 12, 95, 36)
+        # Nút Pause (góc trên bên trái, dạng vuông vẽ icon ||)
+        self.pause_rect = pygame.Rect(20, 12, 42, 36)
+
+        # Nút Back / Undo (căn giữa bên dưới 2 thẻ Player)
+        self.back_rect = pygame.Rect(890, 430, 160, 46)
+
+
 
         BASE_DIR = os.path.dirname(os.path.abspath(__file__))
         self.Xicon = pygame.image.load(os.path.join(BASE_DIR, "image", "caroX.png")).convert_alpha()
@@ -63,6 +70,8 @@ class PlayScreen:
         self.ai_thinking = False
         self.ai = GomokuAI(NUM_ROW - 2, NUM_COL - 2)
         self.reset()
+
+        
 
     # Reset thông số mặc định của game màn hình 3
     def reset(self):
@@ -110,6 +119,8 @@ class PlayScreen:
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == pygame.BUTTON_LEFT:
             if self.back_rect.collidepoint(event.pos):
                 return "BACK"
+            if self.pause_rect.collidepoint(event.pos):
+                return "PAUSE"
 
         if self.ai_enabled == False or self.player == 0:
             [x, y] = pygame.mouse.get_pos()
@@ -205,6 +216,25 @@ class PlayScreen:
         text_rect = text_surf.get_rect(center=self.back_rect.center)
         screen.blit(text_surf, text_rect)
 
+    def draw_pause_button(self, screen):
+        mouse_pos = pygame.mouse.get_pos()
+        is_hovered = self.pause_rect.collidepoint(mouse_pos)
+        bg_color = BTN_HOVER if is_hovered else BOARD
+
+        # Đổ bóng nhẹ + nền + viền
+        pygame.draw.rect(screen, SHADOW_COLOR, self.pause_rect.move(0, 3), border_radius=10)
+        pygame.draw.rect(screen, bg_color, self.pause_rect, border_radius=10)
+        pygame.draw.rect(screen, BORDER_COLOR, self.pause_rect, width=2, border_radius=10)
+
+        # Vẽ 2 gạch dọc "||" căn giữa nút
+        bar_w, bar_h, gap = 4, 16, 5
+        left_x = self.pause_rect.centerx - gap // 2 - bar_w
+        right_x = self.pause_rect.centerx + gap // 2 + 1
+        top_y = self.pause_rect.centery - bar_h // 2
+
+        pygame.draw.rect(screen, BORDER_COLOR, (left_x, top_y, bar_w, bar_h), border_radius=2)
+        pygame.draw.rect(screen, BORDER_COLOR, (right_x, top_y, bar_w, bar_h), border_radius=2)
+    
     def draw_round_card(self, screen):
         card_rect = pygame.Rect(850, 60, 240, 105)
         shadow_rect = card_rect.move(0, 4)
@@ -264,6 +294,8 @@ class PlayScreen:
 
         # Vẽ nút Back ở góc trên trái
         self.draw_back_button(screen)
+
+        self.draw_pause_button(screen)
 
         # Vẽ thẻ hiển thị Round & Turn
         self.draw_round_card(screen)
@@ -430,7 +462,7 @@ class PlayScreen:
             text = "Hòa!"
 
         label = self.fontPlayerName.render(text, True, BORDER_COLOR)
-        screen.blit(label, label.get_rect(center = (970, 470)))
+        screen.blit(label, label.get_rect(center = (970, 520)))
 
         # Vẽ 2 nút quit, replay
 
