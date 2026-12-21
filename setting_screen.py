@@ -184,7 +184,9 @@ class Slider:
 
         text_surf = self.font.render(f"{int(self.value * 100)}%", True, (50, 50, 50))
         surface.blit(text_surf, (self.rect.right + 14, self.rect.centery - text_surf.get_height() // 2))
-
+    def set_value(self, value):
+        self.value = max(0.0, min(1.0, value))
+        self.handle_x = self.rect.left + int(self.value * self.rect.width)
 
 # =======================================================
 # 4. CLASS MÀN HÌNH SETTINGS (CĂN CHỈNH THEO BẢN VẼ)

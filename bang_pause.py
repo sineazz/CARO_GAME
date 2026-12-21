@@ -1,6 +1,7 @@
 import pygame
 import sys
 import audio
+from setting_screen import Slider
 class BangPause:
     def __init__(self, width = 1280, height = 720):
         self.is_active = False
@@ -13,7 +14,7 @@ class BangPause:
         self.overlay.fill((0, 0, 0, 150))
 
         # kích thước cửa sổ hộp thoại
-        box_w, box_h = 300, 350
+        box_w, box_h = 340, 470
         self.box_rect = pygame.Rect((width - box_w) // 2, (height - box_h) // 2, box_w, box_h)
 
         # kích thước nút bấm
@@ -25,10 +26,23 @@ class BangPause:
         self.restart_btn = pygame.Rect(btn_x, first_y + (btn_h + gap_btn), btn_w, btn_h)
         self.exit_btn = pygame.Rect(btn_x, first_y + 2 * (btn_h + gap_btn), btn_w, btn_h)
 
+        # Thanh trượt âm lượng (chừa ~50px bên phải cho chữ "100%")
+        slider_y = first_y + 3 * (btn_h + gap_btn) + 18
+        self.volume_slider = Slider(btn_x, slider_y, btn_w - 50, 10, initial_val=audio.volume)
+
+        # Nút bật/tắt nhạc nền
+        self.music_btn = pygame.Rect(btn_x, slider_y + 32, btn_w, 44)
+
     def handle_event(self,event):
         if not self.is_active:
             return None
+        self.volume_slider.handle_event(event)
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.music_btn.collidepoint(event.pos):
+                audio.UI_game("click")
+                if hasattr(audio, "toggle_music"):
+                    audio.toggle_music()
+                return None
             if self.resume_btn.collidepoint(event.pos):
                 audio.UI_game("click")
                 return "RESUME"
@@ -83,6 +97,18 @@ class BangPause:
         pygame.draw.rect(screen, exit_bg, self.exit_btn, border_radius=10)
         exit_txt = self.font_btn.render("Exit", True, (255,255,255))
         screen.blit(exit_txt, exit_txt.get_rect(center=self.exit_btn.center))
+
+        if not self.volume_slider.is_dragging:
+            self.volume_slider.set_value(audio.volume)
+        self.volume_slider.draw(screen)
+
+        # Nút Nhạc nền
+        music_on = getattr(audio, "music_enabled", True)
+        music_bg_color = (41, 128, 185) if music_on else (149, 165, 166)
+        pygame.draw.rect(screen, music_bg_color, self.music_btn, border_radius=10)
+        music_label = "Nhạc nền: BẬT" if music_on else "Nhạc nền: TẮT"
+        music_txt = self.font_btn.render(music_label, True, (255, 255, 255))
+        screen.blit(music_txt, music_txt.get_rect(center=self.music_btn.center))
 
 if __name__ == "__main__":
     pygame.init()
