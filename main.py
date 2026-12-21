@@ -1,7 +1,7 @@
 import pygame
 import sys
 import audio
-import setting_screen,start_screen,play_screen, bang_thoat, bang_save, gamehistory_screen, load_game, save_game, bang_pause, online
+import setting_screen,start_screen,play_screen, bang_thoat, bang_save, gamehistory_screen, load_game, save_game, bang_pause, online , play_screen_multiplayer
 if __name__ == "__main__":
     pygame.init()
     screen = pygame.display.set_mode((1280, 720), pygame.SCALED | pygame.RESIZABLE)
@@ -15,6 +15,7 @@ if __name__ == "__main__":
     online_screen = online.OnlineScreen()
     setting_screen = setting_screen.SettingsScreen()
     play_screen = play_screen.PlayScreen()
+    play_screen_multiplayer = play_screen_multiplayer.PlayScreenMultiplayer()
     gamehistory_screen = gamehistory_screen.GameHistory()
     popup_thoat = bang_thoat.BangThoat(1280, 720)
     save_box = bang_save.BangSave(1280 , 720)
@@ -138,7 +139,7 @@ if __name__ == "__main__":
         elif next_state == "ONLINE":
             online_screen.draw(screen)
         elif next_state == "OGAME":
-            None
+            play_screen_multiplayer.draw(screen);
 
         popup_thoat.draw(screen)
         save_box.draw(screen)
