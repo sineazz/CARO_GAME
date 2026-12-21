@@ -1,11 +1,13 @@
 import pygame
 import sys
+import audio
 import setting_screen,start_screen,play_screen, bang_thoat, bang_save, gamehistory_screen, load_game, save_game, bang_pause
 if __name__ == "__main__":
     pygame.init()
     screen = pygame.display.set_mode((1280, 720), pygame.SCALED | pygame.RESIZABLE)
     pygame.display.set_caption("Caro Game")
     clock = pygame.time.Clock()
+    audio.music_bg()
 
     # Trạng thái ban đầu và khởi tạo các màn hình
     next_state = "START"

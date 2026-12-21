@@ -31,7 +31,7 @@ def Gameplay(name):
     if name in GAMEPLAY_SFX and volume > 0:
         GAMEPLAY_SFX[name].play()
 
-def music_bg(filepath):
+def music_bg(filepath = "sound/bg_music.wav"):
     if not pygame.mixer.get_busy():
         pygame.mixer.music.load(filepath)
         set_volume(volume)

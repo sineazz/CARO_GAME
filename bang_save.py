@@ -48,11 +48,13 @@ class BangSave:
             # Kiểm tra click 3 nút Save / Don't / Cancel
             if self.save_btn.collidepoint(event.pos):
                 audio.UI_game("click")
+                pygame.time.delay(150)
                 final_name = self.file_name.strip() or "save_1" # Tránh trường hợp để trống
                 self.is_active = False
                 return ("SAVE", final_name)
             elif self.dont_btn.collidepoint(event.pos):
                 audio.UI_game("click")
+                pygame.time.delay(150)
                 self.is_active = False
                 return ("DONT", None)
             elif self.cancel_btn.collidepoint(event.pos):
