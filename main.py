@@ -137,6 +137,8 @@ if __name__ == "__main__":
             play_screen.draw(screen)
         elif next_state == "ONLINE":
             online_screen.draw(screen)
+        elif next_state == "OGAME":
+            None
 
         popup_thoat.draw(screen)
         save_box.draw(screen)
