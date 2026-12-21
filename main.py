@@ -10,6 +10,9 @@ if __name__ == "__main__":
     audio.music_bg()
 
     # Trạng thái ban đầu và khởi tạo các màn hình
+    op_ip = None
+    myturn = None
+
     next_state = "START"
     start_screen = start_screen.StartScreen()
     online_screen = online.OnlineScreen()
@@ -82,9 +85,7 @@ if __name__ == "__main__":
                 gamehistory_screen.reload();
                 next_state = start_screen.handle_event(event)
             elif next_state == "ONLINE":
-                res = online_screen.handle_event(event)
-                if res is not None:
-                    next_state = res
+                next_state, op_id, myturn = online_screen.handle_event(event)
             elif next_state == "HISTORY":
                 nxt, file_chosen = gamehistory_screen.handle_event(event)
                 next_state = nxt
@@ -139,7 +140,7 @@ if __name__ == "__main__":
         elif next_state == "ONLINE":
             online_screen.draw(screen)
         elif next_state == "OGAME":
-            play_screen_multiplayer.draw(screen);
+            None
 
         popup_thoat.draw(screen)
         save_box.draw(screen)

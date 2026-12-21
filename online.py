@@ -75,6 +75,7 @@ class OnlineScreen:
                     self.invitation_active = True
 
                 elif message == "OK":
+                    # Bên gửi lời mời mặc định là X
                     self.opponent_ip = addr[0]
                     self.next_state = "OGAME"
 
@@ -106,9 +107,11 @@ class OnlineScreen:
 
         self.send_message("OK", ip)
 
-        self.opponent_ip = ip
         self.invitation_active = False
-        self.next_state = "OGAME"
+        self.invitation_ip = None
+
+        # Bên nhận lời mời mặc định là Y
+        return "OGAME", ip, 1
 
     # Từ chối lời mời
     def decline_invitation(self):
@@ -116,16 +119,19 @@ class OnlineScreen:
 
         self.invitation_active = False
         self.invitation_ip = None
+        self.status_message = "Invitation declined!"
 
     # =======================================================
     # 4. XỬ LÝ SỰ KIỆN
     # =======================================================
     def handle_event(self, event):
 
-        # Kiểm tra trạng thái game
+        # Kiểm tra phản hồi OK từ đối thủ
         if self.next_state == "OGAME":
             self.next_state = None
-            return "OGAME", self.opponent_ip
+
+            # Bên gửi lời mời mặc định là X
+            return "OGAME", self.opponent_ip, 0
 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
 
@@ -139,8 +145,7 @@ class OnlineScreen:
             # Nút Accept
             if self.invitation_active and self.accept_rect.collidepoint(event.pos):
                 audio.UI_game("click")
-                self.accept_invitation()
-                return None
+                return self.accept_invitation()
 
             # Nút Decline
             if self.invitation_active and self.decline_rect.collidepoint(event.pos):
