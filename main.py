@@ -11,7 +11,7 @@ if __name__ == "__main__":
 
     # Trạng thái ban đầu và khởi tạo các màn hình
     op_ip = None
-    myturn = None
+    myturn = None # 0 : host, 1 : nhan
 
     next_state = "START"
     start_screen = start_screen.StartScreen()
