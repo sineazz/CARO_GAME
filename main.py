@@ -10,12 +10,9 @@ if __name__ == "__main__":
     audio.music_bg()
 
     # Trạng thái ban đầu và khởi tạo các màn hình
-<<<<<<< HEAD
-=======
     op_ip = None
     myturn = None # 0 : host, 1 : nhan
 
->>>>>>> ca2802279f4c4e86ee758114f74287b77e446a39
     next_state = "START"
     start_screen = start_screen.StartScreen()
     setting_screen = setting_screen.SettingsScreen()
