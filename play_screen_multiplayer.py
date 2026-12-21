@@ -73,6 +73,7 @@ class PlayScreenMultiplayer:
         self.ipop = 0;
         self.sock = None
         self.recv_thread = None
+        self.host = 1
         self.run = True
 
     # Reset thông số mặc định của game màn hình 3
@@ -93,24 +94,24 @@ class PlayScreenMultiplayer:
             try:
                 data, addr = self.sock.recvfrom(1024)
                 # In tin nhắn nhận được mà không làm hỏng dòng đang nhập
-                print(f"\n[{addr[0]}]: {data.decode('utf-8')}\nNhap tin nhan: ", end="")
+                return data
             except:
                 break
         
     def apply_config(self , config):
         self.ipop = config["ipop"]
         self.sock = config["sock"]
-        self.player = config["player"]
+        self.host = config["host"]
         self.recv_thread = threading.Thread(target=self.recv, daemon=True)
         self.recv_thread.start()
+        self.players = config["players"]
+        self.mode = config["mode"]
+        self.volume = config["volume"]
+        self.reset()
         
         
-    def send(self):
+    def send(self , data):
         while self.run:
-            data = input('Nhap tin nhan: ')
-            if data.lower() == 'exit':
-                run = False
-                break
             self.sock.sendto(
                 data.encode('utf-8'),
                 (self.ipop, self.port)
@@ -129,30 +130,44 @@ class PlayScreenMultiplayer:
                 audio.UI_game("click")
                 return "PAUSE" 
         
-        [x, y] = pygame.mouse.get_pos()
-        x = x // NUM_COL_CELL
-        y = y // NUM_ROW_CELL
-        if Valid(x, y, self.mark):
-            self.pos[0] = x - 2
-            self.pos[1] = y - 2
+        if self.host == self.rounds % 2:
+            [x, y] = pygame.mouse.get_pos()
+            x = x // NUM_COL_CELL
+            y = y // NUM_ROW_CELL
+            if Valid(x, y, self.mark):
+                self.pos[0] = x - 2
+                self.pos[1] = y - 2
+            else:
+                self.pos[0] = -1
+                self.pos[1] = -1
+
+            if self.pausing == False and event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == pygame.BUTTON_LEFT:  # người chơi 0 là X , người chơi 1 là O
+                    [x, y] = event.pos
+                    x = x // NUM_COL_CELL
+                    y = y // NUM_ROW_CELL
+                    if Valid(x, y, self.mark):
+                        audio.Gameplay("draw")
+                        self.mark[self.player][x - 2][y - 2] = True
+                        self.history[self.player].append([x - 2, y - 2])
+                        self.send([x , y])
+                        # sau khi đi nước tọa độ điểm đi nước tiếp theo sẽ được hủy
+                        self.pos[0] = -1
+                        self.pos[1] = -1
+
+                        return "XO"
         else:
-            self.pos[0] = -1
-            self.pos[1] = -1
+            [x , y] = self.recv()
+            if Valid(x, y, self.mark):
+                audio.Gameplay("draw")
+                self.mark[self.player][x - 2][y - 2] = True
+                self.history[self.player].append([x - 2, y - 2])
+                # sau khi đi nước tọa độ điểm đi nước tiếp theo sẽ được hủy
+                self.pos[0] = -1
+                self.pos[1] = -1
 
-        if self.pausing == False and event.type == pygame.MOUSEBUTTONDOWN:
-            if event.button == pygame.BUTTON_LEFT:  # người chơi 0 là X , người chơi 1 là O
-                [x, y] = event.pos
-                x = x // NUM_COL_CELL
-                y = y // NUM_ROW_CELL
-                if Valid(x, y, self.mark):
-                    audio.Gameplay("draw")
-                    self.mark[self.player][x - 2][y - 2] = True
-                    self.history[self.player].append([x - 2, y - 2])
-                    # sau khi đi nước tọa độ điểm đi nước tiếp theo sẽ được hủy
-                    self.pos[0] = -1
-                    self.pos[1] = -1
-
-                    return "XO"
+                return "XO"
+                
 
         if self.pausing:
             if event.type == pygame.KEYDOWN:
@@ -173,32 +188,6 @@ class PlayScreenMultiplayer:
 
     def update(self):
         pass
-
-    def Back(self):
-        self.pausing = False
-        if self.history[self.player ^ 1]:
-            [x , y] = self.history[self.player ^ 1].pop()
-            self.mark[self.player ^ 1][x][y] = 0
-            self.player ^= 1
-            self.rounds -= 1
-
-    def draw_back_button(self, screen):
-        mouse_pos = pygame.mouse.get_pos()
-        is_hovered = self.back_rect.collidepoint(mouse_pos)
-        bg_color = BTN_HOVER if is_hovered else BOARD
-
-        # Đổ bóng nhẹ
-        shadow_rect = self.back_rect.move(0, 3)
-        pygame.draw.rect(screen, SHADOW_COLOR, shadow_rect, border_radius=10)
-
-        # Nền và viền nút
-        pygame.draw.rect(screen, bg_color, self.back_rect, border_radius=10)
-        pygame.draw.rect(screen, BORDER_COLOR, self.back_rect, width=2, border_radius=10)
-
-        # Vẽ chữ "< Back" căn giữa
-        text_surf = self.fontBackBtn.render("< Back", True, BORDER_COLOR)
-        text_rect = text_surf.get_rect(center=self.back_rect.center)
-        screen.blit(text_surf, text_rect)
 
     def draw_pause_button(self, screen):
         mouse_pos = pygame.mouse.get_pos()
@@ -276,8 +265,6 @@ class PlayScreenMultiplayer:
         screen.fill(BACKGROUND)
 
         # Vẽ nút Back ở góc trên trái
-        self.draw_back_button(screen)
-
         self.draw_pause_button(screen)
 
         # Vẽ thẻ hiển thị Round & Turn

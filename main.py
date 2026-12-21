@@ -139,7 +139,7 @@ if __name__ == "__main__":
         elif next_state == "ONLINE":
             online_screen.draw(screen)
         elif next_state == "OGAME":
-            play_screen_multiplayer.draw(screen);
+            print('OGAME')
 
         popup_thoat.draw(screen)
         save_box.draw(screen)
