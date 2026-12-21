@@ -1,7 +1,7 @@
 import pygame
 import sys
 import audio
-import setting_screen,start_screen,play_screen, bang_thoat, bang_save, gamehistory_screen, load_game, save_game, bang_pause, online , play_screen_multiplayer
+import setting_screen,start_screen,play_screen, bang_thoat, bang_save, gamehistory_screen, load_game, save_game, bang_pause
 if __name__ == "__main__":
     pygame.init()
     screen = pygame.display.set_mode((1280, 720), pygame.SCALED | pygame.RESIZABLE)
@@ -12,10 +12,8 @@ if __name__ == "__main__":
     # Trạng thái ban đầu và khởi tạo các màn hình
     next_state = "START"
     start_screen = start_screen.StartScreen()
-    online_screen = online.OnlineScreen()
     setting_screen = setting_screen.SettingsScreen()
     play_screen = play_screen.PlayScreen()
-    play_screen_multiplayer = play_screen_multiplayer.PlayScreenMultiplayer()
     gamehistory_screen = gamehistory_screen.GameHistory()
     popup_thoat = bang_thoat.BangThoat(1280, 720)
     save_box = bang_save.BangSave(1280 , 720)
@@ -81,10 +79,6 @@ if __name__ == "__main__":
             if next_state == "START":
                 gamehistory_screen.reload();
                 next_state = start_screen.handle_event(event)
-            elif next_state == "ONLINE":
-                res = online_screen.handle_event(event)
-                if res is not None:
-                    next_state = res
             elif next_state == "HISTORY":
                 nxt, file_chosen = gamehistory_screen.handle_event(event)
                 next_state = nxt
@@ -136,10 +130,6 @@ if __name__ == "__main__":
             setting_screen.draw(screen)
         elif next_state == "GAME":
             play_screen.draw(screen)
-        elif next_state == "ONLINE":
-            online_screen.draw(screen)
-        elif next_state == "OGAME":
-            print('OGAME')
 
         popup_thoat.draw(screen)
         save_box.draw(screen)

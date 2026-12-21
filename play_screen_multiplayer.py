@@ -70,11 +70,14 @@ class PlayScreenMultiplayer:
         
         # multiplayer
         self.port = 5000
-        self.ipop = 0;
-        self.sock = None
-        self.recv_thread = None
+        self.ipop = "127.0.0.1"
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        # self.recv_thread = None
+        self.recv_thread = threading.Thread(target=self.recv, daemon=True)
+        self.recv_thread.start()
+                
         self.host = 1
-        self.run = True
+        self.running = True
 
     # Reset thông số mặc định của game màn hình 3
     def reset(self):
@@ -90,7 +93,7 @@ class PlayScreenMultiplayer:
         self.pos = [-1, -1]
     
     def recv(self):
-        while self.run:
+        while self.running:
             try:
                 data, addr = self.sock.recvfrom(1024)
                 # In tin nhắn nhận được mà không làm hỏng dòng đang nhập
@@ -111,7 +114,7 @@ class PlayScreenMultiplayer:
         
         
     def send(self , data):
-        while self.run:
+        while self.running:
             self.sock.sendto(
                 data.encode('utf-8'),
                 (self.ipop, self.port)
