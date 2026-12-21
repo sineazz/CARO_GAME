@@ -5,6 +5,8 @@ if not pygame.mixer.get_init():
 
 volume = 0.7
 
+bgm_on = True
+
 GAMEPLAY_SFX = {
     "draw": pygame.mixer.Sound("sound/draw.wav"),
     "end": pygame.mixer.Sound("sound/end_game.wav")
@@ -36,5 +38,16 @@ def music_bg(filepath = "sound/bg_music.wav"):
         pygame.mixer.music.load(filepath)
         set_volume(volume)
         pygame.mixer.music.play(-1)
+        if not bgm_on:
+            pygame.mixer.music.pause()
+
+def bgm_toggle():
+    global bgm_on
+    bgm_on = not bgm_on
+    if bgm_on:
+        pygame.mixer.music.unpause()
+    else:
+        pygame.mixer.music.pause()
+    return bgm_on
 
 set_volume(volume)

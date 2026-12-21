@@ -33,6 +33,7 @@ class BangPause:
         # Nút bật/tắt nhạc nền
         self.music_btn = pygame.Rect(btn_x, slider_y + 32, btn_w, 44)
 
+
     def handle_event(self,event):
         if not self.is_active:
             return None
@@ -40,9 +41,8 @@ class BangPause:
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.music_btn.collidepoint(event.pos):
                 audio.UI_game("click")
-                if hasattr(audio, "toggle_music"):
-                    audio.toggle_music()
-                return None
+                audio.bgm_toggle()
+                return True
             if self.resume_btn.collidepoint(event.pos):
                 audio.UI_game("click")
                 return "RESUME"
@@ -103,7 +103,7 @@ class BangPause:
         self.volume_slider.draw(screen)
 
         # Nút Nhạc nền
-        music_on = getattr(audio, "music_enabled", True)
+        music_on = audio.bgm_on
         music_bg_color = (41, 128, 185) if music_on else (149, 165, 166)
         pygame.draw.rect(screen, music_bg_color, self.music_btn, border_radius=10)
         music_label = "Nhạc nền: BẬT" if music_on else "Nhạc nền: TẮT"
