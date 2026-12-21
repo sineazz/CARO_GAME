@@ -28,12 +28,12 @@ class FileListView:
         self.files = self.load_files()    # Đọc danh sách file từ thư mục ngay khi khởi tạo
 
     def load_files(self):  # Hàm lấy danh sách tên các file trong thư mục
-        print(self.folder_path)
+        # print(self.folder_path)
         if not os.path.exists(self.folder_path):  # Nếu thư mục không tồn tại
             return []                             # Trả về danh sách rỗng
         # Lọc lấy các mục là file (bỏ qua thư mục con)
         files = [f for f in os.listdir(self.folder_path) if os.path.isfile(os.path.join(self.folder_path, f))]
-        print(files)
+        # print(files)
         return sorted(files, key=str.lower)  # Sắp xếp tên file theo thứ tự A-Z (không phân biệt hoa/thường)
 
     def get_selected_path(self):  # Hàm lấy đường dẫn đầy đủ của file đang chọn
@@ -156,8 +156,8 @@ def main():
                 sys.exit()
 
             result, chosen = game_history.handle_event(event)    
-            if result == "GAME":
-                print(chosen)
+            # if result == "GAME":
+            #     print(chosen)
 
         game_history.draw(screen)  
         pygame.display.flip()     
