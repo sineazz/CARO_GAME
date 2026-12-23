@@ -26,11 +26,11 @@ class BangPause:
         self.restart_btn = pygame.Rect(btn_x, first_y + (btn_h + gap_btn), btn_w, btn_h)
         self.exit_btn = pygame.Rect(btn_x, first_y + 2 * (btn_h + gap_btn), btn_w, btn_h)
 
-        # Thanh trượt âm lượng (chừa ~50px bên phải cho chữ "100%")
+        # Thanh trượt âm lượng (50px bên phải cho chữ 100%)
         slider_y = first_y + 3 * (btn_h + gap_btn) + 18
         self.volume_slider = Slider(btn_x, slider_y, btn_w - 50, 10, initial_val=audio.volume)
 
-        # Nút bật/tắt nhạc nền
+        # Nút nhạc nền
         self.music_btn = pygame.Rect(btn_x, slider_y + 32, btn_w, 44)
 
 

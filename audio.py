@@ -3,7 +3,7 @@ import pygame
 if not pygame.mixer.get_init():
     pygame.mixer.init()
 
-volume = 0.7
+volume = 0.5
 
 bgm_on = True
 
