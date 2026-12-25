@@ -71,7 +71,6 @@ class PlayScreen:
         self.ai_thinking = False
         self.ai = GomokuAI(NUM_ROW - 2, NUM_COL - 2)
         self.reset()
-
         
 
     # Reset thông số mặc định của game màn hình 3
@@ -105,6 +104,7 @@ class PlayScreen:
         [x, y] = self.ai.best_move()
         if Valid(x + 2, y + 2, self.mark):
             self.mark[1][x][y] = True
+            self.lastmove = (x, y)
             self.history[1].append([x, y])
             self.ai.apply_AI_move(x, y)
             audio.Gameplay("draw")
@@ -347,6 +347,34 @@ class PlayScreen:
                 self.end_sound_player = True
             self.pausing = True
             self.GameOver(screen, winner, first, last)
+
+
+        #Draw nước đi mới nhất
+        lastmove = None
+        if self.history[0] or self.history[1]:
+            if self.history[0] and self.history[1]:
+                if self.player == 0:
+                    lastmove = self.history[1][-1]
+                else:
+                    lastmove = self.history[0][-1]
+            elif self.history[0]:
+                lastmove = self.history[0][-1]
+            else:
+                lastmove = self.history[1][-1]
+        if lastmove is not None:
+            x, y = lastmove
+
+            pygame.draw.rect(
+                screen,
+                (255, 215, 0),
+                (
+                    (x + 2) * NUM_COL_CELL,
+                    (y + 2) * NUM_ROW_CELL,
+                    NUM_COL_CELL,
+                    NUM_ROW_CELL
+                ),
+                3
+            )
 
     def Win(self, grid, mark):
 
