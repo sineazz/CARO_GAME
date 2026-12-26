@@ -103,9 +103,9 @@ if __name__ == "__main__":
                     continue
                 option = play_screen.handle_event(event)
                 if option == "XO":
-                    if play_screen.ai_enabled == False:
-                        play_screen.player ^= 1
-                        play_screen.rounds += 1
+                    # if play_screen.ai_enabled == False:
+                    play_screen.player ^= 1
+                    play_screen.rounds += 1
                 elif option == "Space":
                     play_screen.player = 0
                     play_screen.rounds = 1
@@ -116,7 +116,7 @@ if __name__ == "__main__":
                 elif option == "PAUSE":
                     Pause.is_active = True
                         
-                
+        print(play_screen.player ," ", play_screen.pausing)
 
         if next_state == "GAME":
             play_screen.active = True

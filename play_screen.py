@@ -162,8 +162,8 @@ class PlayScreen:
                             winner, _, _ = self.WhoIsWinner()
                             if winner == "ToBeContinue": 
                                 self.ai_thinking = True
-                                self.player ^= 1
-                                self.rounds += 1
+                                # self.player ^= 1
+                                # self.rounds += 1
                                 threading.Thread(target=self.ai_running, daemon=True).start()
 
                         return "XO"
