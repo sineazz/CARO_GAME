@@ -195,7 +195,7 @@ class PlayScreen:
             self.mark[self.player ^ 1][x][y] = 0
             self.player ^= 1
             self.rounds -= 1
-        elif self.ai_enabled == True and self.player == 0:
+        elif self.ai_enabled == True and (self.player == 0 or self.pausing == 1):
             if self.history[self.player ^ 1]:
                 self.ai.undo()
                 [x , y] = self.history[self.player ^ 1].pop()
