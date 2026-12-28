@@ -116,7 +116,7 @@ if __name__ == "__main__":
                 elif option == "PAUSE":
                     Pause.is_active = True
                         
-        print(play_screen.player ," ", play_screen.pausing)
+        # print(play_screen.player ," ", play_screen.pausing)
 
         if next_state == "GAME":
             play_screen.active = True
