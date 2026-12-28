@@ -56,7 +56,7 @@ class Nhapten:
         self.font_text = pygame.font.SysFont(fonts, 19)
 
         self.names = ["Player 1", "Player 2"]
-        self.max_length = 18
+        self.max_length = 20
         self.active_index = 0
         self.num_boxes = 1
 

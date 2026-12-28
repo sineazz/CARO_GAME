@@ -67,6 +67,7 @@ class BangSave:
             if event.key == pygame.K_RETURN:
                 audio.UI_game("click")
                 final_name = self.file_name.strip() or "save_1"
+                self.is_active = False
                 return ("SAVE", final_name)
             elif event.key == pygame.K_ESCAPE:
                 audio.UI_game("click")
@@ -138,16 +139,3 @@ class BangSave:
             txt = self.font_btn.render(label, True, (255, 255, 255))
             screen.blit(txt, txt.get_rect(center=rect.center))
 
-
-        # # 5. Vẽ nút "Yes" và "No"
-        # mouse_pos = pygame.mouse.get_pos()
-        
-        # yes_color = (220, 60, 60) if self.yes_btn.collidepoint(mouse_pos) else (190, 40, 40)
-        # pygame.draw.rect(screen, yes_color, self.yes_btn, border_radius=8)
-        # yes_text = self.font_btn.render("Yes", True, (255, 255, 255))
-        # screen.blit(yes_text, yes_text.get_rect(center=self.yes_btn.center))
-        
-        # no_color = (120, 120, 120) if self.no_btn.collidepoint(mouse_pos) else (90, 90, 90)
-        # pygame.draw.rect(screen, no_color, self.no_btn, border_radius=8)
-        # no_text = self.font_btn.render("No", True, (255, 255, 255))
-        # screen.blit(no_text, no_text.get_rect(center=self.no_btn.center))
