@@ -348,6 +348,8 @@ class PlayScreen:
                 self.end_sound_player = True
             self.pausing = True
             self.GameOver(screen, winner, first, last)
+        else:
+            self.end_sound_player = False;
 
 
         #Draw nước đi mới nhất
@@ -539,6 +541,7 @@ if __name__ == "__main__":
         if Winner != "ToBeContinue":
             playscreen.pausing = True
             playscreen.GameOver(screen, Winner)
+            #audio.Gameplay("end");
         else:
             playscreen.draw(screen)
 
