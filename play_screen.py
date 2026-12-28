@@ -222,8 +222,8 @@ class PlayScreen:
         pygame.draw.rect(screen, bg_color, self.back_rect, border_radius=10)
         pygame.draw.rect(screen, BORDER_COLOR, self.back_rect, width=2, border_radius=10)
 
-        # Vẽ chữ "< Back" căn giữa
-        text_surf = self.fontBackBtn.render("< Back", True, BORDER_COLOR)
+        # Vẽ chữ "Undo" căn giữa
+        text_surf = self.fontBackBtn.render("Undo", True, BORDER_COLOR)
         text_rect = text_surf.get_rect(center=self.back_rect.center)
         screen.blit(text_surf, text_rect)
 
